@@ -6,7 +6,11 @@
     "packages/*"
   ],
   "scripts": {
-    "typecheck": "tsc -p packages/engine --noEmit",
+    "dev": "vite packages/ui",
+    "build:debug": "vite build packages/ui --mode debug",
+    "build": "npm test && vite build packages/ui",
+    "preview": "vite preview packages/ui --outDir ../../dist",
+    "typecheck": "tsc -p packages/engine --noEmit && tsc -p packages/ui --noEmit",
     "test": "npm run typecheck && vitest run",
     "coverage": "vitest run --coverage"
   },
