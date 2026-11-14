@@ -1,0 +1,116 @@
+import { describe, expect, test } from 'vitest';
+import { empty, size } from '@timecalc/engine';
+import { HISTORY_LIMIT, initialState, reduce } from '../src/calc/state';
+import type { Action, CalcState } from '../src/calc/state';
+import { ctx, stackOf, top } from './helpers';
+
+const run = (s: CalcState, ...actions: Action[]): CalcState =>
+  actions.reduce((acc, a) => reduce(acc, a, ctx), s);
+const type = (text: string): Action => ({ type: 'insert', text });
+
+describe('reducer', () => {
+  test('op with pending entry pushes then applies, one undo step', () => {
+    let s = run(initialState(stackOf('1h')), type('30m'), { type: 'op', op: '+' });
+    expect(top(s)).toBe('1h30m');
+    expect(s.entry).toBe('');
+    s = run(s, { type: 'undo' });
+    expect(top(s)).toBe('1h');
+    expect(size(s.stack)).toBe(1);
+  });
+
+  test('enter pushes entry; on empty entry dups', () => {
+    let s = run(initialState(stackOf('1h')), { type: 'enter' });
+    expect(size(s.stack)).toBe(2);
+    s = run(s, type('5m'), { type: 'enter' });
+    expect(size(s.stack)).toBe(3);
+    expect(top(s)).toBe('5m');
+  });
+
+  test('chs toggles entry sign, else negates X', () => {
+    let s = run(initialState(), type('45m'), { type: 'chs' });
+    expect(s.entry).toBe('-45m');
+    s = run(s, { type: 'chs' });
+    expect(s.entry).toBe('45m');
+    s = run(initialState(stackOf('1h')), { type: 'chs' });
+    expect(top(s)).toBe('-1h');
+  });
+
+  test('dateSep inserts a dash; backspace removes last char; empty backspace is a no-op', () => {
+    let s = run(initialState(), type('2026'), { type: 'dateSep' });
+    expect(s.entry).toBe('2026-');
+    s = run(s, { type: 'backspace' });
+    expect(s.entry).toBe('2026');
+    const e = initialState();
+    expect(reduce(e, { type: 'backspace' }, ctx)).toBe(e);
+  });
+
+  test('typing a date and entering it', () => {
+    const s = run(
+      initialState(),
+      type('2026'), { type: 'dateSep' }, type('11'), { type: 'dateSep' }, type('14'),
+      { type: 'enter' },
+    );
+    expect(top(s)).toBe('2026-11-14 00:00');
+  });
+
+  test('failed op keeps stack and entry, sets error', () => {
+    const s0 = run(initialState(stackOf('today')), type('today'));
+    const s = run(s0, { type: 'op', op: '+' });
+    expect(s.error).toEqual(expect.any(String));
+    expect(s.stack).toBe(s0.stack);
+    expect(s.entry).toBe('today');
+    expect(s.history).toBe(s0.history);
+  });
+
+  test('unparsable and multi-token entries error on enter, keeping entry and stack', () => {
+    const s0 = run(initialState(stackOf('1h')), type('zzz'));
+    const s = run(s0, { type: 'enter' });
+    expect(s.error).not.toBeNull();
+    expect(s.entry).toBe('zzz');
+    expect(s.stack).toBe(s0.stack);
+    const m = run(initialState(), type('1h 2h'), { type: 'enter' });
+    expect(m.error).toBe('entry must be a single value');
+  });
+
+  test('whitespace-only entry counts as empty', () => {
+    const s = run(initialState(stackOf('1h')), type('  '), { type: 'enter' });
+    expect(size(s.stack)).toBe(2);
+  });
+
+  test('successful action clears error', () => {
+    let s = run(initialState(), { type: 'op', op: '+' });
+    expect(s.error).not.toBeNull();
+    s = run(s, type('1'));
+    expect(s.error).toBeNull();
+  });
+
+  test('undo with empty history is a no-op; undo keeps entry and clears error', () => {
+    const e = initialState();
+    expect(reduce(e, { type: 'undo' }, ctx)).toBe(e);
+    let s = run(initialState(stackOf('1h')), { type: 'enter' });
+    s = run(s, { type: 'op', op: 'clear' }, type('3'));
+    s = run(s, { type: 'op', op: '+' }); // 3 alone: stack underflow sets error
+    s = run(s, { type: 'undo' });
+    expect(s.entry).toBe('3');
+    expect(s.error).toBeNull();
+    expect(size(s.stack)).toBe(2);
+  });
+
+  test('history capped at 100', () => {
+    let s = initialState(stackOf('1h'));
+    for (let i = 0; i < 101; i++) s = run(s, { type: 'enter' });
+    expect(s.history.length).toBe(HISTORY_LIMIT);
+    expect(s.history[0]).not.toBe(empty);
+  });
+
+  test('clearEntry clears entry', () => {
+    expect(run(initialState(), type('12'), { type: 'clearEntry' }).entry).toBe('');
+  });
+
+  test('split am/pm entry parses like the joined form', () => {
+    const split = run(initialState(), type('3:30'), type(' am'), { type: 'enter' });
+    const joined = run(initialState(), type('3:30am'), { type: 'enter' });
+    expect(split.error).toBeNull();
+    expect(top(split)).toBe(top(joined));
+  });
+});
