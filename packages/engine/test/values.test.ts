@@ -22,3 +22,13 @@ test('values are frozen', () => {
   if (!r.ok) throw new Error('expected ok');
   expect(Object.isFrozen(r.value)).toBe(true);
 });
+
+test('interval normalizes negative zero', () => {
+  const r = interval(-0);
+  expect(r.ok && Object.is(r.value.seconds, 0)).toBe(true);
+});
+
+test('relative normalizes negative zero', () => {
+  const r = relative(-0, -0);
+  expect(r.ok && Object.is(r.value.dayOffset, 0) && Object.is(r.value.timeOfDay, 0)).toBe(true);
+});

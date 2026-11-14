@@ -43,6 +43,7 @@ describe('arithmetic', () => {
     }
   });
   test('neg', () => expect(neg(iv(5))).toEqual(ok(iv(-5))));
+  test('neg of zero is +0', () => expect(neg(iv(0))).toEqual(ok(iv(0))));
   test('abs', () => expect(abs(iv(-5))).toEqual(ok(iv(5))));
   test('neg/abs reject timestamps', () => {
     for (const r of [neg(rel(0, 0)), abs(rel(0, 0)), neg(at('2026-11-14', 0)), abs(at('2026-11-14', 0))]) {

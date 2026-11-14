@@ -29,7 +29,7 @@ export function interval(seconds: number): Result<Interval> {
   if (!Number.isSafeInteger(seconds)) {
     return err('out-of-range', 'interval must be a safe integer number of seconds');
   }
-  return ok(Object.freeze({ kind: 'interval', seconds }));
+  return ok(Object.freeze({ kind: 'interval', seconds: seconds + 0 }));
 }
 
 export function relative(dayOffset: number, timeOfDay: number): Result<Relative> {
@@ -41,7 +41,7 @@ export function relative(dayOffset: number, timeOfDay: number): Result<Relative>
   if (!Number.isSafeInteger(days)) {
     return err('out-of-range', 'day offset out of range');
   }
-  return ok(Object.freeze({ kind: 'relative', dayOffset: days, timeOfDay: carry.timeOfDay }));
+  return ok(Object.freeze({ kind: 'relative', dayOffset: days + 0, timeOfDay: carry.timeOfDay + 0 }));
 }
 
 export function absolute(date: PlainDate, timeOfDay: number): Result<Absolute> {
@@ -51,5 +51,5 @@ export function absolute(date: PlainDate, timeOfDay: number): Result<Absolute> {
   const carry = divmodDay(timeOfDay);
   const shifted = addDays(date, carry.days);
   if (!shifted.ok) return shifted;
-  return ok(Object.freeze({ kind: 'absolute', date: shifted.value, timeOfDay: carry.timeOfDay }));
+  return ok(Object.freeze({ kind: 'absolute', date: shifted.value, timeOfDay: carry.timeOfDay + 0 }));
 }
