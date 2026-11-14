@@ -1,0 +1,53 @@
+import { useEffect, useReducer, useRef, useState } from 'preact/hooks';
+import type { ClockStyle } from '@timecalc/engine';
+import { currentContext } from '../context';
+import { loadClock, loadStack, saveClock, saveStack } from '../storage';
+import { Display } from './Display';
+import { Keypad } from './Keypad';
+import { keyToAction } from './keyboard';
+import { initialState, reduce } from './state';
+import type { Action, CalcState } from './state';
+
+// The context is read at dispatch time, never cached.
+const step = (s: CalcState, a: Action): CalcState => reduce(s, a, currentContext());
+
+const isTextTarget = (t: EventTarget | null): boolean =>
+  t instanceof HTMLElement &&
+  (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+
+export function App() {
+  const [state, dispatch] = useReducer(step, undefined, () => initialState(loadStack()));
+  const [clock, setClock] = useState<ClockStyle>(loadClock);
+
+  useEffect(() => saveStack(state.stack), [state.stack]);
+
+  const entryRef = useRef(state.entry);
+  entryRef.current = state.entry;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (isTextTarget(e.target)) return;
+      const action = keyToAction(e.key, { ctrl: e.ctrlKey, meta: e.metaKey }, entryRef.current);
+      if (action === null) return;
+      e.preventDefault();
+      dispatch(action);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const toggleClock = () => {
+    const next: ClockStyle = clock === '12h' ? '24h' : '12h';
+    saveClock(next);
+    setClock(next);
+  };
+
+  return (
+    <main class="app">
+      <Display stack={state.stack} entry={state.entry} error={state.error} clock={clock} />
+      <Keypad clock={clock} onAction={dispatch} onToggleClock={toggleClock} />
+      <a class="textlink" href="./text.html">
+        text mode
+      </a>
+    </main>
+  );
+}
