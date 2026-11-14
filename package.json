@@ -1,0 +1,22 @@
+{
+  "name": "timecalc",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p packages/engine --noEmit",
+    "test": "npm run typecheck && vitest run",
+    "coverage": "vitest run --coverage"
+  },
+  "volta": {
+    "node": "24.22.3"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.0",
+    "fast-check": "^4.10.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}
