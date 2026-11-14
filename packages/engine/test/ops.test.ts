@@ -38,13 +38,24 @@ describe('ops', () => {
       expect(applyOp(empty, op, ctx)).toMatchObject({ ok: false, error: { code: 'stack-underflow' } });
   });
   test('failed op leaves stack untouched', () => {
-    const s = fromArray([iv(7200), at('9999-12-31', 82800)]);
+    const original = [iv(7200), at('9999-12-31', 82800)];
+    const s = fromArray(original);
     const r = applyOp(s, '+', ctx);
-    expect(r.ok).toBe(false);
-    expect(toArray(s)).toHaveLength(2);
+    expect(r).toMatchObject({ ok: false, error: { code: 'out-of-range' } });
+    expect(toArray(s)).toEqual(original);
   });
   test('now pushes ctx time as today', () => {
     const r = toArray(unwrap(applyOp(fromArray([iv(1)]), 'now', ctx)));
     expect(r).toEqual([rel(0, 45000), iv(1)]);
+  });
+  test('rollup, rolldown, dup, drop dispatch', () => {
+    const s = fromArray([iv(1), iv(2), iv(3)]);
+    expect(toArray(unwrap(applyOp(s, 'rollup', ctx)))).toEqual([iv(3), iv(1), iv(2)]);
+    expect(toArray(unwrap(applyOp(s, 'rolldown', ctx)))).toEqual([iv(2), iv(3), iv(1)]);
+    expect(toArray(unwrap(applyOp(s, 'dup', ctx)))).toEqual([iv(1), iv(1), iv(2), iv(3)]);
+    expect(toArray(unwrap(applyOp(s, 'drop', ctx)))).toEqual([iv(2), iv(3)]);
+  });
+  test('now works on an empty stack', () => {
+    expect(toArray(unwrap(applyOp(empty, 'now', ctx)))).toEqual([rel(0, 45000)]);
   });
 });
