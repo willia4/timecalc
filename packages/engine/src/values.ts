@@ -1,4 +1,4 @@
-import type { PlainDate } from './calendar';
+import { addDays, type PlainDate } from './calendar';
 import { err, ok, type Result } from './result';
 
 export const SECONDS_PER_DAY = 86400;
@@ -44,10 +44,12 @@ export function relative(dayOffset: number, timeOfDay: number): Result<Relative>
   return ok(Object.freeze({ kind: 'relative', dayOffset: days, timeOfDay: carry.timeOfDay }));
 }
 
-// Task 1: timeOfDay must already be in [0, 86399]; date carry arrives in Task 2.
 export function absolute(date: PlainDate, timeOfDay: number): Result<Absolute> {
-  if (!Number.isSafeInteger(timeOfDay) || timeOfDay < 0 || timeOfDay >= SECONDS_PER_DAY) {
-    return err('out-of-range', 'timeOfDay must be an integer in [0, 86399]');
+  if (!Number.isSafeInteger(timeOfDay)) {
+    return err('out-of-range', 'timeOfDay must be a safe integer');
   }
-  return ok(Object.freeze({ kind: 'absolute', date, timeOfDay }));
+  const carry = divmodDay(timeOfDay);
+  const shifted = addDays(date, carry.days);
+  if (!shifted.ok) return shifted;
+  return ok(Object.freeze({ kind: 'absolute', date: shifted.value, timeOfDay: carry.timeOfDay }));
 }
