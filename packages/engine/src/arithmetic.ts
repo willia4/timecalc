@@ -84,5 +84,5 @@ export function toRelative(x: Value, ctx: Context): Result<Relative> {
 }
 
 export function now(ctx: Context): Relative {
-  return Object.freeze({ kind: 'relative', dayOffset: 0, timeOfDay: ctx.timeOfDay });
+  return Object.freeze({ kind: 'relative', dayOffset: 0, timeOfDay: ctx.timeOfDay + 0 }); // + 0 normalizes -0
 }

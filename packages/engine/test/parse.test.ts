@@ -16,7 +16,7 @@ describe('parseValue', () => {
   ])('parses %s', (text, expected) => expectValue(parseValue(text), expected));
 
   test.each(['930', '130205', '90', '2460', '13:02pm', '0:30am', '24:00', '1:60', '01:02:03:60',
-             '2023-02-29', 'tomorrow+2', '1h2d', 'xyz', '', '-'])
+             '2023-02-29', 'tomorrow+2', 'todayt09:00', '1h2d', 'xyz', '', '-'])
     ('rejects %s', (text) => expect(parseValue(text)).toMatchObject({ ok: false, error: { code: 'parse-error' } }));
 });
 

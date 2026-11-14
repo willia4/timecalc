@@ -67,3 +67,10 @@ describe('arithmetic', () => {
   });
   test('now', () => expect(now(ctx)).toEqual(rel(0, 45000)));
 });
+
+describe('now normalization', () => {
+  test('now of a ctx with timeOfDay -0 yields +0', () => {
+    const r = now({ ...ctx, timeOfDay: -0 });
+    expect(Object.is(r.timeOfDay, 0)).toBe(true);
+  });
+});

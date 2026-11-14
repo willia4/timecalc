@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'preact/hooks';
 import { formatDisplay, toArray } from '@timecalc/engine';
 import type { ClockStyle, Stack } from '@timecalc/engine';
 
@@ -12,13 +11,6 @@ interface Props {
 const levelLabel = (i: number): string => (i === 0 ? 'X' : i === 1 ? 'Y' : String(i + 1));
 
 export function Display({ stack, entry, error, clock }: Props) {
-  // Re-render once a minute so day words (today/tomorrow) stay right across midnight.
-  const [, setTick] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setTick((t) => t + 1), 60_000);
-    return () => clearInterval(id);
-  }, []);
-
   // toArray is X first; the column-reverse container puts the first child at the bottom.
   const levels = toArray(stack);
   return (

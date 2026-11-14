@@ -13,7 +13,7 @@ const FOUR_GROUP = /^(-)?(\d+):(\d{1,2}):(\d{2}):(\d{2})$/;
 const EXPLICIT_DAY = /^(-)?(\d+)d:(\d{1,2}):(\d{2}):(\d{2})$/;
 const COLON_TIME = /^(\d{1,2}):(\d{2})(?::(\d{2}))?(am|pm)?$/;
 const FOUR_DIGIT = /^(\d{2})(\d{2})$/;
-const RELATIVE_DAY = new RegExp(String.raw`^(today|tomorrow|yesterday|today[+-]\d+)(?:[ t](${TIME_SOURCE}))?$`);
+const RELATIVE_DAY = new RegExp(String.raw`^(today|tomorrow|yesterday|today[+-]\d+)(?: (${TIME_SOURCE}))?$`);
 const ABSOLUTE_DAY = new RegExp(String.raw`^(\d{4}-\d{2}-\d{2})(?:[ t](${TIME_SOURCE}))?$`);
 
 /** Splits a line into tokens, joining "time am/pm" and "day time" pairs. */
@@ -111,9 +111,7 @@ export function parseValue(input: string): Result<Value> {
     if (word === 'today') offset = 0;
     else if (word === 'tomorrow') offset = 1;
     else if (word === 'yesterday') offset = -1;
-    else offset = Number(word.slice(5)) * (word[5] === '-' ? -1 : 1);
-    // Number(word.slice(5)) handles the sign itself; correct the double application below.
-    if (word.startsWith('today') && word.length > 5) offset = Number(word.slice(5));
+    else offset = Number(word.slice(5)); // today+N / today-N: Number handles the sign
     return relative(offset, time);
   }
 

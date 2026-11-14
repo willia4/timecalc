@@ -38,16 +38,16 @@ const act = (type: PlainAction, label: string, aria: string, cls = 'fn'): Key =>
 // Functional keys, four per row.
 const topKeys: Key[] = [
   op('swap', 'swap', 'swap'),
-  op('rollup', 'R↑', 'roll up'),
-  op('rolldown', 'R↓', 'roll down'),
+  op('rollup', 'R↑', 'R↑ roll up'),
+  op('rolldown', 'R↓', 'R↓ roll down'),
   op('drop', 'drop', 'drop'),
   op('clear', 'clear', 'clear stack'),
   act('undo', 'undo', 'undo'),
-  act('clearEntry', 'CE', 'clear entry'),
-  act('backspace', '⌫', 'backspace'),
+  act('clearEntry', 'CE', 'CE clear entry'),
+  act('backspace', '⌫', '⌫ backspace'),
   ins('today ', 'today'),
-  ins('tomorrow ', 'tmrw', 'tomorrow'),
-  ins('yesterday ', 'yest', 'yesterday'),
+  ins('tomorrow ', 'tmrw', 'tmrw tomorrow'),
+  ins('yesterday ', 'yest', 'yest yesterday'),
   op('now', 'now', 'now'),
   ins('d'),
   ins('h'),
@@ -55,25 +55,25 @@ const topKeys: Key[] = [
   ins('s'),
   ins(' am ', 'am', 'am'),
   ins(' pm ', 'pm', 'pm'),
-  op('abs', 'ABS', 'absolute value'),
-  act('chs', '+/−', 'change sign'),
-  op('toabs', '→abs', 'to absolute'),
-  op('torel', '→rel', 'to relative'),
+  op('abs', 'ABS', 'ABS absolute value'),
+  act('chs', '+/−', '+/− change sign'),
+  op('toabs', '→abs', '→abs to absolute'),
+  op('torel', '→rel', '→rel to relative'),
 ];
 
 // Number pad, with enter spanning the last two rows of the fourth column.
 const padKeys: Key[] = [
-  ins('7'), ins('8'), ins('9'), op('+', '+', 'plus', 'arith'),
-  ins('4'), ins('5'), ins('6'), op('-', '−', 'minus', 'arith'),
+  ins('7'), ins('8'), ins('9'), op('+', '+', '+ plus', 'arith'),
+  ins('4'), ins('5'), ins('6'), op('-', '−', '− minus', 'arith'),
   ins('1'), ins('2'), ins('3'),
   ins('0'), ins(':'), act('dateSep', 'date', 'date separator', 'fn'),
 ];
 
 export function Keypad({ clock, onAction, onToggleClock }: Props) {
-  const render = (k: Key) => (
+  const render = (k: Key, i: number) => (
     <button
       type="button"
-      key={k.aria}
+      key={i}
       class={`key ${k.cls}`}
       aria-label={k.aria}
       onClick={() => onAction(k.action)}
@@ -88,7 +88,7 @@ export function Keypad({ clock, onAction, onToggleClock }: Props) {
         <button
           type="button"
           class="key fn clock"
-          aria-label={`clock style ${clock}, switch`}
+          aria-label={`${clock} clock style, switch`}
           onClick={onToggleClock}
         >
           {clock}

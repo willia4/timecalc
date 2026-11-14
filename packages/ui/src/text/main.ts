@@ -14,6 +14,10 @@ function run(): void {
   out.replaceChildren();
   if (r.ok) {
     const values = toArray(r.stack);
+    if (values.length === 0) {
+      out.append('(empty stack)');
+      return;
+    }
     // Bottom to top, X last.
     for (let i = values.length - 1; i >= 0; i--) {
       out.append(`${label(i)} ${formatCanonical(values[i]!)}\n`);
@@ -38,5 +42,5 @@ function run(): void {
 }
 
 input.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') run();
+  if (e.key === 'Enter' && !e.isComposing) run();
 });
