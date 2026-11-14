@@ -212,10 +212,9 @@ builder's call.
 
 **Entry is expected to change.** How entry works on the keypad will be
 iterated on by trying it. A mode switch (for example, interval vs.
-timestamp entry) is the leading idea. To keep those experiments out of the
-engine's grammar, `parse` takes an optional hint such as `{ prefer:
-'interval' }`. The hint is used only to resolve a form that is otherwise
-ambiguous. The keypad rules below are a starting point, not a commitment.
+timestamp entry) is the leading idea. A mode only changes the text the
+keypad builds; the engine's grammar stays strict and has no mode. The keypad
+rules below are a starting point, not a commitment.
 
 **Typing `-` (my call).** `-` is both the subtraction key and part of some
 inputs, so:
