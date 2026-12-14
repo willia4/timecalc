@@ -1,10 +1,15 @@
 import type { Action } from './state';
 
+/** What a key can do: a calculator Action, or open the about screen (handled by the app). */
+export type KeyAction = Action | { type: 'showAbout' };
+
 /** One layer of a key: what it shows, what it is called, what it does. */
 export interface Face {
   label: string;
   aria: string;
-  action: Action;
+  action: KeyAction;
+  /** A 2nd-layer face whose label is hidden on the default layer. */
+  quiet?: boolean;
   /** Shows its label greyed out and does nothing when pressed. */
   disabled?: boolean;
 }
@@ -25,7 +30,7 @@ export interface KeyView {
 }
 
 /** What pressing a key dispatches, and the layer state after the press. */
-export function press(layerOn: boolean, key: LayeredKey): { dispatch: Action | null; layerOn: boolean } {
+export function press(layerOn: boolean, key: LayeredKey): { dispatch: KeyAction | null; layerOn: boolean } {
   if (!layerOn) return { dispatch: key.disabled === true ? null : key.action, layerOn: false };
   if (key.second === undefined || key.second.disabled === true) return { dispatch: null, layerOn: true };
   return { dispatch: key.second.action, layerOn: false };
@@ -37,7 +42,7 @@ export function view(layerOn: boolean, key: Omit<LayeredKey, 'action'>): KeyView
   if (!layerOn) {
     return {
       primary: key.label,
-      second: second?.label ?? null,
+      second: second === undefined || second.quiet === true ? null : second.label,
       aria: key.aria,
       disabled: key.disabled === true,
       cls: key.cls,

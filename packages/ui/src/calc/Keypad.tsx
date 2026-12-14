@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { ClockStyle } from '@timecalc/engine';
-import type { Action } from './state';
+import type { KeyAction } from './layer';
 import { press, view } from './layer';
 import type { KeyView, LayeredKey } from './layer';
 import { clockDisabled, clockSecond, padKeys, topKeys } from './keys';
@@ -8,7 +8,7 @@ import type { KeyState } from './keys';
 
 interface Props extends KeyState {
   clock: ClockStyle;
-  onAction: (a: Action) => void;
+  onAction: (a: KeyAction) => void;
   onToggleClock: () => void;
 }
 

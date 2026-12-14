@@ -139,3 +139,12 @@ describe('clockSecond', () => {
     expect(enabled(clockSecond(s(false, 1, true, true, true, false)))).toBe(false);
   });
 });
+
+describe('about', () => {
+  test('is the quiet 2nd action of enter: hidden on the default layer, always live', () => {
+    const enter = padKeys.find((k) => k.aria === 'enter');
+    expect(enter?.second).toEqual({ label: 'about', aria: 'about and help', action: { type: 'showAbout' }, quiet: true });
+    expect(view(false, enter!)).toMatchObject({ primary: 'enter', second: null });
+    expect(view(true, enter!)).toMatchObject({ second: 'about', disabled: false });
+  });
+});

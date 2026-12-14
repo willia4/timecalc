@@ -137,5 +137,9 @@ export const padKeys: LayeredKey[] = [
   ins('4'), ins('5'), ins('6'), op('-', '−', '− minus', 'arith'),
   ins('1'), ins('2'), ins('3'),
   ins('0'), ins(':'), act('dateSep', 'date', 'date separator', 'fn'),
-  act('enter', 'enter', 'enter', 'enter'),
+  {
+    ...act('enter', 'enter', 'enter', 'enter'),
+    // A quiet 2nd action: only shown while the 2nd layer is on.
+    second: { label: 'about', aria: 'about and help', action: { type: 'showAbout' }, quiet: true },
+  },
 ];

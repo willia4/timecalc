@@ -13,6 +13,19 @@ const seven: LayeredKey = { label: '7', aria: '7', cls: '', action: { type: 'ins
 
 const tmrwNoYest: LayeredKey = { ...tmrw, second: { ...tmrw.second!, disabled: true } };
 
+const tmrwQuietYest: LayeredKey = { ...tmrw, second: { ...tmrw.second!, quiet: true } };
+
+describe('quiet 2nd-layer action', () => {
+  test('its label is hidden on the default layer', () => {
+    expect(view(false, tmrwQuietYest)).toMatchObject({ primary: 'tmrw', second: null });
+  });
+
+  test('it shows and works as usual with the layer on', () => {
+    expect(view(true, tmrwQuietYest)).toMatchObject({ primary: null, second: 'yest', disabled: false });
+    expect(press(true, tmrwQuietYest)).toEqual({ dispatch: tmrw.second!.action, layerOn: false });
+  });
+});
+
 describe('disabled 2nd-layer action', () => {
   test('pressing it with the layer on does nothing and keeps the layer on', () => {
     expect(press(true, tmrwNoYest)).toEqual({ dispatch: null, layerOn: true });
