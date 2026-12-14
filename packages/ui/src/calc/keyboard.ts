@@ -7,11 +7,15 @@ const FULL_DATE = /^\d{4}-\d{1,2}-\d{1,2}$/;
 
 export function keyToAction(
   key: string,
-  mods: { ctrl: boolean; meta: boolean },
+  mods: { ctrl: boolean; meta: boolean; shift?: boolean },
   entry: string,
 ): Action | null {
   if (mods.ctrl || mods.meta) {
-    return key.toLowerCase() === 'z' ? { type: 'undo' } : null;
+    // Undo: Ctrl/Cmd+Z. Redo: Ctrl/Cmd+Shift+Z, or Ctrl+Y (not Cmd+Y, the macOS history key).
+    const k = key.toLowerCase();
+    if (k === 'z') return mods.shift === true ? { type: 'redo' } : { type: 'undo' };
+    if (k === 'y' && mods.ctrl) return { type: 'redo' };
+    return null;
   }
   switch (key) {
     case 'Enter':

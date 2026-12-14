@@ -116,6 +116,46 @@ describe('reducer', () => {
     expect(size(s.stack)).toBe(2);
   });
 
+  test('redo after undo restores the undone stack', () => {
+    const one = stackOf('1h');
+    let s = run(initialState(one), type('2h'), { type: 'enter' });
+    const two = s.stack;
+    s = run(s, { type: 'undo' });
+    expect(s.stack).toBe(one);
+    expect(s.future).toEqual([two]);
+    s = run(s, { type: 'redo' });
+    expect(s.stack).toBe(two);
+    expect(s.future).toEqual([]);
+    expect(s.history).toEqual([one]);
+  });
+
+  test('several undos can be redone in order', () => {
+    let s = run(initialState(), type('1h'), { type: 'enter' }, type('2h'), { type: 'enter' }, type('3h'), { type: 'enter' });
+    const three = s.stack;
+    s = run(s, { type: 'undo' }, { type: 'undo' }, { type: 'undo' });
+    expect(s.stack).toBe(empty);
+    s = run(s, { type: 'redo' }, { type: 'redo' }, { type: 'redo' });
+    expect(s.stack).toBe(three);
+  });
+
+  test('a new stack change clears the redo trail', () => {
+    let s = run(initialState(), type('1h'), { type: 'enter' }, type('2h'), { type: 'enter' }, { type: 'undo' });
+    expect(s.future.length).toBe(1);
+    s = run(s, type('5h'), { type: 'enter' });
+    expect(s.future).toEqual([]);
+  });
+
+  test('redo with nothing to redo is a no-op; redo keeps entry and clears error', () => {
+    const e = initialState();
+    expect(reduce(e, { type: 'redo' }, ctx)).toBe(e);
+    let s = run(initialState(), type('1h'), { type: 'enter' }, { type: 'undo' }, type('3'));
+    s = { ...s, error: 'boom' };
+    s = run(s, { type: 'redo' });
+    expect(s.entry).toBe('3');
+    expect(s.error).toBeNull();
+    expect(size(s.stack)).toBe(1);
+  });
+
   test('history capped at 100', () => {
     let s = initialState(stackOf('1h'));
     for (let i = 0; i < 101; i++) s = run(s, { type: 'enter' });

@@ -33,6 +33,16 @@ describe('keyToAction', () => {
     expect(keyToAction('+', noMods, '')).toEqual({ type: 'op', op: '+' });
   });
 
+  test('redo shortcuts: Ctrl/Cmd+Shift+Z and Ctrl+Y', () => {
+    // With Shift held, browsers report the key as 'Z'.
+    expect(keyToAction('Z', { ctrl: true, meta: false, shift: true }, '')).toEqual({ type: 'redo' });
+    expect(keyToAction('Z', { ctrl: false, meta: true, shift: true }, '')).toEqual({ type: 'redo' });
+    expect(keyToAction('y', { ctrl: true, meta: false }, '')).toEqual({ type: 'redo' });
+    // Cmd+Y is the browser's history shortcut on macOS: leave it alone.
+    expect(keyToAction('y', { ctrl: false, meta: true }, '')).toBeNull();
+    expect(keyToAction('z', { ctrl: true, meta: false, shift: false }, '')).toEqual({ type: 'undo' });
+  });
+
   test('modifiers and unknown keys', () => {
     expect(keyToAction('z', { ctrl: true, meta: false }, '')).toEqual({ type: 'undo' });
     expect(keyToAction('z', { ctrl: false, meta: true }, '')).toEqual({ type: 'undo' });

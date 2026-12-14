@@ -27,7 +27,7 @@ export function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (isTextTarget(e.target)) return;
-      const action = keyToAction(e.key, { ctrl: e.ctrlKey, meta: e.metaKey }, entryRef.current);
+      const action = keyToAction(e.key, { ctrl: e.ctrlKey, meta: e.metaKey, shift: e.shiftKey }, entryRef.current);
       if (action === null) return;
       e.preventDefault();
       dispatch(action);
@@ -49,6 +49,8 @@ export function App() {
         clock={clock}
         hasEntry={state.entry !== ''}
         depth={size(state.stack)}
+        canUndo={state.history.length > 0}
+        canRedo={state.future.length > 0}
         onAction={dispatch} onToggleClock={toggleClock} />
       <a class="textlink" href="./text.html">
         text mode

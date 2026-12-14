@@ -24,9 +24,8 @@ const looks = (v: KeyView) => ({
   'aria-disabled': v.disabled ? ('true' as const) : undefined,
 });
 
-export function Keypad({ clock, hasEntry, depth, onAction, onToggleClock }: Props) {
+export function Keypad({ clock, onAction, onToggleClock, ...state }: Props) {
   const [layerOn, setLayerOn] = useState(false);
-  const state: KeyState = { hasEntry, depth };
 
   const onPress = (k: LayeredKey) => {
     const r = press(layerOn, k);

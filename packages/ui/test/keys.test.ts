@@ -4,7 +4,12 @@ import type { KeyState } from '../src/calc/keys';
 import { press, view } from '../src/calc/layer';
 import type { Face, LayeredKey } from '../src/calc/layer';
 
-const s = (hasEntry: boolean, depth: number): KeyState => ({ hasEntry, depth });
+const s = (hasEntry: boolean, depth: number, canUndo = true, canRedo = true): KeyState => ({
+  hasEntry,
+  depth,
+  canUndo,
+  canRedo,
+});
 
 function key(state: KeyState, aria: string): LayeredKey {
   const k = [...topKeys(state), ...padKeys].find((k) => k.aria === aria);
@@ -70,8 +75,21 @@ describe('enable rules', () => {
     expect(!clockDisabled(st), `12h/24h, ${name(st)}`).toBe(want);
   });
 
+  test.each([
+    [true, true],
+    [true, false],
+    [false, true],
+    [false, false],
+  ])('undo needs history and redo (its 2nd action) needs an undone step: undo %j, redo %j', (canUndo, canRedo) => {
+    const k = key(s(false, 1, canUndo, canRedo), 'undo');
+    expect(enabled(k)).toBe(canUndo);
+    expect(k.second?.label).toBe('redo');
+    expect(k.second?.action).toEqual({ type: 'redo' });
+    expect(enabled(k.second)).toBe(canRedo);
+  });
+
   test.each(states)('every other key and 2nd action is always enabled (%#)', (st) => {
-    const ruled = ['R↑ roll up', 'R↓ roll down', 'swap', '⌫ backspace', 'CHS change sign', '→abs to absolute', 'drop', 'CE clear entry'];
+    const ruled = ['R↑ roll up', 'R↓ roll down', 'swap', '⌫ backspace', 'CHS change sign', '→abs to absolute', 'drop', 'CE clear entry', 'undo'];
     for (const k of [...topKeys(st), ...padKeys].filter((k) => !ruled.includes(k.aria))) {
       expect(enabled(k), `${k.aria}, ${name(st)}`).toBe(true);
       if (k.second !== undefined) expect(enabled(k.second), `${k.second.aria}, ${name(st)}`).toBe(true);

@@ -6,6 +6,10 @@ export interface KeyState {
   hasEntry: boolean;
   /** Number of items on the stack. */
   depth: number;
+  /** There is a stack change to undo. */
+  canUndo: boolean;
+  /** There is an undone stack change to redo. */
+  canRedo: boolean;
 }
 
 type PlainAction = 'backspace' | 'enter' | 'chs' | 'dateSep' | 'undo' | 'allClear';
@@ -65,7 +69,11 @@ export function topKeys(s: KeyState): LayeredKey[] {
     // row 3
     ins(' am ', 'am', 'am'),
     op('now', 'now', 'now'),
-    act('undo', 'undo', 'undo'),
+    {
+      ...act('undo', 'undo', 'undo'),
+      ...unless(!s.canUndo),
+      second: { label: 'redo', aria: 'redo', action: { type: 'redo' }, ...unless(!s.canRedo) },
+    },
     { ...op('swap', 'swap', 'swap'), ...unless(needPair) },
     // row 4
     ins(' pm ', 'pm', 'pm'),

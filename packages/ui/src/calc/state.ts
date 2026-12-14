@@ -4,7 +4,10 @@ import type { Context, OpName, Result, Stack, Value } from '@timecalc/engine';
 export interface CalcState {
   readonly stack: Stack;
   readonly entry: string;
+  /** Earlier stacks, oldest first; undo restores the last. */
   readonly history: readonly Stack[];
+  /** Undone stacks, oldest first; redo restores the last. Cleared by any new stack change. */
+  readonly future: readonly Stack[];
   readonly error: string | null;
 }
 
@@ -16,6 +19,7 @@ export type Action =
   | { type: 'dateSep' }
   | { type: 'op'; op: OpName }
   | { type: 'undo' }
+  | { type: 'redo' }
   /** CE: clears the entry and its error; a no-op with no entry. */
   | { type: 'clearEntry' }
   /** AC: clears the entry and the whole stack (the stack is undoable). */
@@ -27,6 +31,7 @@ export const initialState = (stack: Stack = null): CalcState => ({
   stack,
   entry: '',
   history: [],
+  future: [],
   error: null,
 });
 
@@ -61,10 +66,13 @@ function withError(state: CalcState, message: string): CalcState {
   return { ...state, error: message };
 }
 
-/** Replaces the stack, recording the previous one for undo and clearing entry and error. */
+/**
+ * Replaces the stack, recording the previous one for undo, dropping the redo trail, and
+ * clearing entry and error.
+ */
 function commit(state: CalcState, stack: Stack): CalcState {
   const history = [...state.history, state.stack].slice(-HISTORY_LIMIT);
-  return { stack, entry: '', history, error: null };
+  return { stack, entry: '', history, future: [], error: null };
 }
 
 /** Applies op to the stack, first pushing the pending entry if there is one. */
@@ -111,7 +119,24 @@ export function reduce(state: CalcState, action: Action, ctx: Context): CalcStat
     case 'undo': {
       const previous = state.history[state.history.length - 1];
       if (previous === undefined) return state;
-      return { ...state, stack: previous, history: state.history.slice(0, -1), error: null };
+      return {
+        ...state,
+        stack: previous,
+        history: state.history.slice(0, -1),
+        future: [...state.future, state.stack],
+        error: null,
+      };
+    }
+    case 'redo': {
+      const next = state.future[state.future.length - 1];
+      if (next === undefined) return state;
+      return {
+        ...state,
+        stack: next,
+        history: [...state.history, state.stack],
+        future: state.future.slice(0, -1),
+        error: null,
+      };
     }
   }
 }
