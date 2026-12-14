@@ -103,7 +103,27 @@ Over plain `http://` from another device the app works, but the browser will not
 register the service worker (that needs `https://` or `localhost`), so offline mode
 and installing can't be tested that way.
 
-To deploy, copy `dist/` to any static host, at the site root or under a subpath.
+## Releases and deploying
+
+[CI](.github/workflows/ci.yml) runs `npm run build` (typecheck, tests, coverage
+thresholds and the production build) on every push to `main` and every pull request.
+
+To release, push a version tag:
+
+```
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The [release workflow](.github/workflows/release.yml) builds the app and publishes a
+GitHub Release with `timecalc-v1.0.0.zip` attached. The zip holds one `timecalc/`
+folder.
+
+To deploy, unzip it into any static host's web root to serve the app at `/timecalc/`,
+or copy the folder's contents anywhere else. Every path in the build is relative, so
+it works at the site root or under any subpath. Link to it with the trailing slash
+(`/timecalc/`, not `/timecalc`). Installed copies pick up a new release by themselves
+the next time they're opened.
 
 ## How it was made
 

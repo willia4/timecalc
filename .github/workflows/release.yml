@@ -1,0 +1,38 @@
+# Pushing a version tag (e.g. v1.0.0) builds the app and publishes a GitHub Release with
+# timecalc-<tag>.zip attached. The zip holds a single timecalc/ folder: unzip it into a
+# site's root to serve the app at /timecalc/ (every path in the build is relative).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Package dist/ as timecalc-<tag>.zip
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p stage/timecalc
+          cp -R dist/. stage/timecalc/
+          (cd stage && zip -r -q "../timecalc-${TAG}.zip" timecalc)
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" "timecalc-${TAG}.zip" --verify-tag --title "TimeCalc ${TAG}" --generate-notes
