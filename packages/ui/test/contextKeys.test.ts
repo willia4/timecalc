@@ -22,12 +22,6 @@ describe('dropKey', () => {
     expect(press(false, k)).toEqual({ dispatch: null, layerOn: false });
   });
 
-  test('it soft-disables (stays a live button) in every state', () => {
-    for (const [e, s] of [[true, true], [false, true], [false, false]] as const) {
-      expect(dropKey(e, s).softDisable).toBe(true);
-    }
-  });
-
   test('it is blank and disabled on the 2nd layer', () => {
     expect(view(true, dropKey(true, true))).toMatchObject({ primary: null, second: null, disabled: true });
     expect(view(true, dropKey(false, true))).toMatchObject({ primary: null, second: null, disabled: true });

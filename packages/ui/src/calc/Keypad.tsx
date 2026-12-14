@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { ClockStyle, OpName } from '@timecalc/engine';
 import type { Action } from './state';
 import { press, view } from './layer';
-import type { LayeredKey } from './layer';
+import type { KeyView, LayeredKey } from './layer';
 import { dropKey } from './contextKeys';
 
 interface Props {
@@ -71,6 +71,18 @@ const padKeys: LayeredKey[] = [
   act('enter', 'enter', 'enter', 'enter'),
 ];
 
+/**
+ * A key's class and accessible name and state. Disabled keys are never given the `disabled`
+ * attribute: iOS Safari double-tap-zooms the page on those. They stay live buttons, marked
+ * aria-disabled and greyed out by the `is-disabled` class, and their click handlers do
+ * nothing (press() dispatches nothing for them). See AGENTS.md.
+ */
+const looks = (v: KeyView) => ({
+  class: `key ${v.cls}${v.disabled ? ' is-disabled' : ''}`,
+  'aria-label': v.aria,
+  'aria-disabled': v.disabled ? ('true' as const) : undefined,
+});
+
 export function Keypad({ clock, hasEntry, hasStack, onAction, onToggleClock }: Props) {
   const [layerOn, setLayerOn] = useState(false);
 
@@ -82,17 +94,11 @@ export function Keypad({ clock, hasEntry, hasStack, onAction, onToggleClock }: P
 
   const render = (k: LayeredKey, i: number) => {
     const v = view(layerOn, k);
-    // A soft-disabled key stays a live button (so iOS doesn't double-tap-zoom on it); it is
-    // greyed out by CSS and press() dispatches nothing for it.
-    const soft = v.disabled && k.softDisable === true;
     return (
       <button
         type="button"
         key={i}
-        class={`key ${v.cls}${soft ? ' is-disabled' : ''}`}
-        aria-label={v.aria}
-        aria-disabled={soft ? 'true' : undefined}
-        disabled={v.disabled && !soft}
+        {...looks(v)}
         onClick={() => onPress(k)}
       >
         {v.primary !== null && <span class="primary">{v.primary}</span>}
@@ -120,10 +126,10 @@ export function Keypad({ clock, hasEntry, hasStack, onAction, onToggleClock }: P
         {topKeys(hasEntry, hasStack).map(render)}
         <button
           type="button"
-          class={`key ${clockView.cls}`}
-          aria-label={clockView.aria}
-          disabled={clockView.disabled}
-          onClick={onToggleClock}
+          {...looks(clockView)}
+          onClick={() => {
+            if (!clockView.disabled) onToggleClock();
+          }}
         >
           {clockView.primary}
         </button>

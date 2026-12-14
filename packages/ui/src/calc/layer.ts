@@ -13,11 +13,6 @@ export interface LayeredKey extends Face {
   second?: Face;
   /** Disabled on the default layer (shows its label but does nothing). */
   disabled?: boolean;
-  /**
-   * When disabled, render as a styled, aria-disabled button rather than with the `disabled`
-   * attribute. iOS Safari double-tap-zooms the page on real disabled buttons.
-   */
-  softDisable?: boolean;
 }
 
 /** How a key renders for a given layer state. */
