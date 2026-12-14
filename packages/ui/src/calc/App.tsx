@@ -44,7 +44,7 @@ export function App() {
 
   return (
     <main class="app">
-      <Display stack={state.stack} entry={state.entry} error={state.error} clock={clock} />
+      <Display stack={state.stack} entry={state.entry} error={state.error} clock={clock} ctx={currentContext()} />
       <Keypad
         clock={clock}
         hasEntry={state.entry !== ''}

@@ -10,6 +10,6 @@ export { makeContext } from './calendar';
 export { empty, push, size, toArray, fromArray } from './stack';
 export { applyOp, isOpName, OP_NAMES } from './ops';
 export { tokenize, parseValue } from './parse';
-export { formatCanonical, formatDisplay } from './format';
+export { formatCanonical, formatDisplay, weekday } from './format';
 export { evaluate } from './evaluate';
 export { serializeStack, deserializeStack } from './serialize';

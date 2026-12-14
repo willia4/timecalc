@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { formatCanonical, formatDisplay } from '../src/format';
+import { formatCanonical, formatDisplay, weekday } from '../src/format';
+import { makeContext } from '../src/calendar';
 import { tokenize, parseValue } from '../src/parse';
-import { at, expectValue, iv, rel } from './helpers';
+import { at, ctx, expectValue, iv, rel, unwrap } from './helpers';
 
 describe('formatters', () => {
   test.each([
@@ -24,5 +25,32 @@ describe('formatters', () => {
   test('canonical round-trips through tokenize + parse', () => {
     for (const v of [rel(-10, 5), rel(3, 32400), at('0001-01-01', 0), iv(-1)])
       expectValue(parseValue(tokenize(formatCanonical(v))[0]!), v);
+  });
+});
+
+describe('weekday', () => {
+  // The test context's today is 2026-11-14, a Saturday.
+  test.each([
+    [at('2026-12-17', 47000), 'Thu'],
+    [at('2026-11-14', 0), 'Sat'],
+    [at('2024-02-29', 0), 'Thu'],
+    [at('0001-01-01', 0), 'Mon'],
+    [rel(0, 0), 'Sat'],
+    [rel(1, 0), 'Sun'],
+    [rel(-1, 86399), 'Fri'],
+    [rel(2, 10800), 'Mon'],
+    [rel(-6, 0), 'Sun'],
+  ])('case %#', (v, day) => expect(weekday(v, ctx)).toBe(day));
+
+  test('a relative timestamp follows the context, not the day it was entered', () => {
+    expect(weekday(rel(0, 0), unwrap(makeContext(2026, 12, 14, 0)))).toBe('Mon');
+  });
+
+  test('an interval has no weekday', () => {
+    expect(weekday(iv(86400), ctx)).toBeNull();
+  });
+
+  test('a relative timestamp outside the calendar has no weekday', () => {
+    expect(weekday(rel(4_000_000, 0), ctx)).toBeNull();
   });
 });

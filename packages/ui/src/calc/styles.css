@@ -100,7 +100,7 @@ body {
   gap: 10px;
   align-items: baseline;
   padding: 2px 0;
-  font-size: 1.15rem;
+  font-size: calc(1.15rem - 1pt);
 }
 
 .level .label,
@@ -118,7 +118,6 @@ body {
 }
 
 .level:first-child .value {
-  font-size: 1.5rem;
   font-weight: 600;
 }
 

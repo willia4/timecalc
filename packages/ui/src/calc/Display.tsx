@@ -1,16 +1,19 @@
-import { formatDisplay, toArray } from '@timecalc/engine';
-import type { ClockStyle, Stack } from '@timecalc/engine';
+import { toArray } from '@timecalc/engine';
+import type { ClockStyle, Context, Stack } from '@timecalc/engine';
+import { levelText } from './levelText';
 
 interface Props {
   stack: Stack;
   entry: string;
   error: string | null;
   clock: ClockStyle;
+  /** Resolves relative timestamps to a weekday; read fresh on every render. */
+  ctx: Context;
 }
 
 const levelLabel = (i: number): string => (i === 0 ? 'X' : i === 1 ? 'Y' : String(i + 1));
 
-export function Display({ stack, entry, error, clock }: Props) {
+export function Display({ stack, entry, error, clock, ctx }: Props) {
   // toArray is X first; the column-reverse container puts the first child at the bottom.
   const levels = toArray(stack);
   return (
@@ -19,7 +22,7 @@ export function Display({ stack, entry, error, clock }: Props) {
         {levels.map((v, i) => (
           <li key={levels.length - i} class="level">
             <span class="label">{levelLabel(i)}</span>
-            <span class="value">{formatDisplay(v, { clock })}</span>
+            <span class="value">{levelText(v, clock, ctx)}</span>
           </li>
         ))}
       </ol>

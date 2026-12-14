@@ -1,4 +1,4 @@
-import { formatIsoDate } from './calendar';
+import { addDays, formatIsoDate, type Context } from './calendar';
 import { divmodDay, type Interval, type Timestamp, type Value } from './values';
 
 export type ClockStyle = '24h' | '12h';
@@ -56,4 +56,18 @@ export function formatDisplay(v: Value, opts: { clock?: ClockStyle } = {}): stri
   }
   const t = opts.clock === '12h' ? time12(v.timeOfDay) : time24(v.timeOfDay);
   return `${datePart(v)} ${t}`;
+}
+
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+
+/**
+ * The day of the week a timestamp falls on, as Mon..Sun, or null for an interval or a
+ * relative timestamp that lands outside the calendar. A relative timestamp is resolved
+ * against ctx, so it follows the current day.
+ */
+export function weekday(v: Value, ctx: Context): string | null {
+  if (v.kind === 'interval') return null;
+  if (v.kind === 'absolute') return WEEKDAYS[v.date.dayOfWeek - 1] ?? null;
+  const date = addDays(ctx.today, v.dayOffset);
+  return date.ok ? (WEEKDAYS[date.value.dayOfWeek - 1] ?? null) : null;
 }
