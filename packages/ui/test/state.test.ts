@@ -103,34 +103,41 @@ describe('reducer', () => {
     expect(s.history[0]).not.toBe(empty);
   });
 
-  test('clearEntry clears entry', () => {
-    expect(run(initialState(), type('12'), { type: 'clearEntry' }).entry).toBe('');
-  });
-
-  test('ceAc with an entry clears only the entry and its error', () => {
+  test('clearEntry clears entry and its error, leaving the stack', () => {
     let s = run(initialState(stackOf('1h')), type('12'));
     s = { ...s, error: 'boom' };
-    s = run(s, { type: 'ceAc' });
+    s = run(s, { type: 'clearEntry' });
     expect(s.entry).toBe('');
     expect(s.error).toBeNull();
     expect(size(s.stack)).toBe(1);
     expect(s.history.length).toBe(0);
   });
 
-  test('ceAc with no entry clears the stack, and undo restores it', () => {
+  test('clearEntry with no entry is a no-op', () => {
+    const s = { ...initialState(stackOf('1h')), error: 'boom' };
+    expect(reduce(s, { type: 'clearEntry' }, ctx)).toBe(s);
+  });
+
+  test('allClear clears the stack, and undo restores it', () => {
     const before = stackOf('1h', '2h');
-    let s = run(initialState(before), { type: 'ceAc' });
+    let s = run(initialState(before), { type: 'allClear' });
     expect(s.stack).toBe(empty);
     expect(s.error).toBeNull();
     s = run(s, { type: 'undo' });
     expect(s.stack).toBe(before);
   });
 
-  test('ceAc on an empty stack adds no undo step', () => {
+  test('allClear with an entry clears the entry and the stack', () => {
+    const s = run(initialState(stackOf('1h')), type('12'), { type: 'allClear' });
+    expect(s.entry).toBe('');
+    expect(s.stack).toBe(empty);
+  });
+
+  test('allClear on an empty stack adds no undo step', () => {
     const e = initialState();
-    expect(reduce(e, { type: 'ceAc' }, ctx)).toBe(e);
-    const withError = run(e, { type: 'op', op: '+' });
-    const cleared = run(withError, { type: 'ceAc' });
+    expect(reduce(e, { type: 'allClear' }, ctx)).toBe(e);
+    const cleared = run(e, type('12'), { type: 'op', op: '+' }, { type: 'allClear' });
+    expect(cleared.entry).toBe('');
     expect(cleared.error).toBeNull();
     expect(cleared.history.length).toBe(0);
   });

@@ -6,12 +6,11 @@ import type { LayeredKey } from './layer';
 
 interface Props {
   clock: ClockStyle;
-  hasEntry: boolean;
   onAction: (a: Action) => void;
   onToggleClock: () => void;
 }
 
-type PlainAction = 'backspace' | 'enter' | 'chs' | 'dateSep' | 'undo' | 'ceAc';
+type PlainAction = 'backspace' | 'enter' | 'chs' | 'dateSep' | 'undo' | 'allClear';
 
 const ins = (text: string, label = text, aria = label, cls = ''): LayeredKey => ({
   label,
@@ -32,15 +31,18 @@ const act = (type: PlainAction, label: string, aria: string, cls = 'fn'): Layere
   cls,
 });
 
-// Functional keys after the 2nd key, four per row. The CE/AC key reads CE while there is
-// an entry to clear. The tomorrow key carries yesterday on its 2nd layer.
-const topKeys = (hasEntry: boolean): LayeredKey[] => [
+// Functional keys after the 2nd key, four per row. Backspace carries CE and tomorrow
+// carries yesterday on their 2nd layers.
+const topKeys: LayeredKey[] = [
   op('rollup', 'R↑', 'R↑ roll up'),
   op('rolldown', 'R↓', 'R↓ roll down'),
   op('drop', 'drop', 'drop'),
   act('undo', 'undo', 'undo'),
-  hasEntry ? act('ceAc', 'CE', 'CE clear entry', 'fn wide') : act('ceAc', 'AC', 'AC all clear', 'danger wide'),
-  act('backspace', '⌫', '⌫ backspace'),
+  act('allClear', 'AC', 'AC all clear', 'danger wide'),
+  {
+    ...act('backspace', '⌫', '⌫ backspace'),
+    second: { label: 'CE', aria: 'CE clear entry', action: { type: 'clearEntry' } },
+  },
   ins('today ', 'today'),
   {
     ...ins('tomorrow ', 'tmrw', 'tmrw tomorrow'),
@@ -69,7 +71,7 @@ const padKeys: LayeredKey[] = [
   act('enter', 'enter', 'enter', 'enter'),
 ];
 
-export function Keypad({ clock, hasEntry, onAction, onToggleClock }: Props) {
+export function Keypad({ clock, onAction, onToggleClock }: Props) {
   const [layerOn, setLayerOn] = useState(false);
 
   const onPress = (k: LayeredKey) => {
@@ -111,7 +113,7 @@ export function Keypad({ clock, hasEntry, onAction, onToggleClock }: Props) {
         >
           2nd
         </button>
-        {topKeys(hasEntry).map(render)}
+        {topKeys.map(render)}
         <button
           type="button"
           class={`key ${clockView.cls}`}

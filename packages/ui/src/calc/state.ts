@@ -16,9 +16,10 @@ export type Action =
   | { type: 'dateSep' }
   | { type: 'op'; op: OpName }
   | { type: 'undo' }
+  /** CE: clears the entry and its error; a no-op with no entry. */
   | { type: 'clearEntry' }
-  /** The CE/AC key: clears the entry if there is one, otherwise the whole stack (undoable). */
-  | { type: 'ceAc' };
+  /** AC: clears the entry and the whole stack (the stack is undoable). */
+  | { type: 'allClear' };
 
 export const HISTORY_LIMIT = 100;
 
@@ -69,11 +70,12 @@ export function reduce(state: CalcState, action: Action, ctx: Context): CalcStat
       if (state.entry === '') return state;
       return { ...state, entry: state.entry.slice(0, -1), error: null };
     case 'clearEntry':
+      if (state.entry === '') return state;
       return { ...state, entry: '', error: null };
-    case 'ceAc':
-      if (state.entry !== '') return { ...state, entry: '', error: null };
+    case 'allClear':
       if (state.stack !== null) return commit(state, null);
-      return state.error === null ? state : { ...state, error: null };
+      if (state.entry === '' && state.error === null) return state;
+      return { ...state, entry: '', error: null };
     case 'enter': {
       const parsed = parseEntry(state.entry);
       if (!parsed.ok) return withError(state, parsed.error.message);
