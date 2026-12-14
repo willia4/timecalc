@@ -29,7 +29,8 @@ export function press(layerOn: boolean, key: LayeredKey): { dispatch: Action | n
   return { dispatch: key.second.action, layerOn: false };
 }
 
-export function view(layerOn: boolean, key: LayeredKey): KeyView {
+/** How a key looks; takes no action so keys that handle their own click can use it too. */
+export function view(layerOn: boolean, key: Omit<LayeredKey, 'action'>): KeyView {
   const second = key.second;
   if (!layerOn) {
     return { primary: key.label, second: second?.label ?? null, aria: key.aria, disabled: false, cls: key.cls };

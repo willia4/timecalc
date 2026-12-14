@@ -10,6 +10,8 @@
   --key-enter-fg: #fff;
   --key-danger: #d93025;
   --key-danger-fg: #fff;
+  --key-second: #c25a00;
+  --key-second-fg: #fff;
   --key-border: #c4c4cc;
   --error-bg: #fde4e4;
   --error-fg: #a01212;
@@ -31,6 +33,8 @@
     --key-enter-fg: #fff;
     --key-danger: #e5483d;
     --key-danger-fg: #fff;
+    --key-second: #f08a24;
+    --key-second-fg: #fff;
     --key-border: #48484c;
     --error-bg: #4a1a1a;
     --error-fg: #ffb4b4;
@@ -188,10 +192,44 @@ body {
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
 }
 
-.key:active {
+.key:active:not(:disabled) {
   filter: brightness(0.85);
+}
+
+.key:disabled {
+  cursor: default;
+}
+
+/* 2nd-layer label under the default one. */
+.key .second {
+  color: var(--key-second);
+  font-size: 0.75em;
+  font-weight: 600;
+}
+
+.keypad .second-key {
+  color: var(--key-second);
+  font-weight: 600;
+}
+
+/* .keypad prefix: outranks .key.fn and friends, which come later in this file. */
+.keypad .key.second-key.on,
+.keypad .key.second-active {
+  background: var(--key-second);
+  color: var(--key-second-fg);
+  border-color: transparent;
+}
+
+.key.second-active .second {
+  color: var(--key-second-fg);
+  font-size: 1em;
 }
 
 .key:focus-visible {
