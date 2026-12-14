@@ -35,6 +35,11 @@ npm install
 | `npm run build:debug` | debug build into `dist-debug/`                            |
 | `npm run build`       | typecheck, tests with coverage, then production `dist/`   |
 | `npm run preview`     | serve the built `dist/`                                   |
+| `npm run dev:lan`, `npm run preview:lan` | same, but reachable from other devices on your network |
+
+Over plain `http://` from another device the app works, but the browser will not
+register the service worker (that needs `https://` or `localhost`), so offline
+mode and installing can't be tested that way.
 
 ## Deployment
 

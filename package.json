@@ -7,9 +7,11 @@
   ],
   "scripts": {
     "dev": "vite packages/ui",
+    "dev:lan": "vite packages/ui --host 0.0.0.0",
     "build:debug": "vite build packages/ui --mode debug",
     "build": "npm run typecheck && vitest run --coverage && vite build packages/ui",
     "preview": "vite preview packages/ui --outDir ../../dist",
+    "preview:lan": "vite preview packages/ui --outDir ../../dist --host 0.0.0.0",
     "typecheck": "tsc -p packages/engine --noEmit && tsc -p packages/ui --noEmit",
     "test": "npm run typecheck && vitest run",
     "coverage": "vitest run --coverage"
