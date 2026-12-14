@@ -4,10 +4,7 @@ An offline RPN (stack-based) time calculator, delivered as a PWA. It works with
 intervals (`1d2h3m4s`), relative timestamps (`today 14:30`, `tomorrow`) and
 absolute timestamps (`2026-11-14 14:30`). Arithmetic is `+` and `-` only.
 
-Two pages share one engine:
-
-- `index.html` - the keypad calculator.
-- `text.html` - a text page where you type a whole RPN line and press Enter.
+The UI (`index.html`) is a keypad calculator on top of a separate, pure engine package.
 
 The design is described in
 [docs/superpowers/specs/2026-11-14-timecalc-design.md](docs/superpowers/specs/2026-11-14-timecalc-design.md).
@@ -15,7 +12,7 @@ The design is described in
 ## Layout
 
 npm workspaces: `packages/engine` (pure TypeScript engine) and `packages/ui`
-(Vite + Preact, text page, PWA).
+(Vite + Preact, PWA).
 
 ## Setup
 

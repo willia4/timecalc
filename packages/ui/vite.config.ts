@@ -41,7 +41,6 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         input: {
           index: resolve(import.meta.dirname, 'index.html'),
-          text: resolve(import.meta.dirname, 'text.html'),
         },
       },
     },

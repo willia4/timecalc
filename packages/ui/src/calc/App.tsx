@@ -52,9 +52,6 @@ export function App() {
         canUndo={state.history.length > 0}
         canRedo={state.future.length > 0}
         onAction={dispatch} onToggleClock={toggleClock} />
-      <a class="textlink" href="./text.html">
-        text mode
-      </a>
     </main>
   );
 }

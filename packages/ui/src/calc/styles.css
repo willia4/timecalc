@@ -274,13 +274,6 @@ body {
   font-weight: 600;
 }
 
-.textlink {
-  align-self: center;
-  color: var(--muted);
-  font-size: 0.75rem;
-  padding: 2px 8px;
-}
-
 @media (max-height: 640px) {
   .app,
   .keypad,
