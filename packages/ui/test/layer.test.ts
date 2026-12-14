@@ -11,6 +11,29 @@ const tmrw: LayeredKey = {
 };
 const seven: LayeredKey = { label: '7', aria: '7', cls: '', action: { type: 'insert', text: '7' } };
 
+const tmrwNoYest: LayeredKey = { ...tmrw, second: { ...tmrw.second!, disabled: true } };
+
+describe('disabled 2nd-layer action', () => {
+  test('pressing it with the layer on does nothing and keeps the layer on', () => {
+    expect(press(true, tmrwNoYest)).toEqual({ dispatch: null, layerOn: true });
+  });
+
+  test('with the layer on it shows its label greyed out, without the 2nd-colour fill', () => {
+    expect(view(true, tmrwNoYest)).toEqual({
+      primary: null,
+      second: 'yest',
+      aria: 'yest yesterday',
+      disabled: true,
+      cls: '',
+    });
+  });
+
+  test('it does not affect the default layer', () => {
+    expect(press(false, tmrwNoYest).dispatch).toEqual(tmrw.action);
+    expect(view(false, tmrwNoYest).disabled).toBe(false);
+  });
+});
+
 describe('press', () => {
   test('press with the layer off dispatches the default action', () => {
     expect(press(false, tmrw)).toEqual({ dispatch: tmrw.action, layerOn: false });

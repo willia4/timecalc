@@ -1,0 +1,80 @@
+import { describe, expect, test } from 'vitest';
+import { clockDisabled, dropKey, padKeys, topKeys } from '../src/calc/keys';
+import type { KeyState } from '../src/calc/keys';
+import { press, view } from '../src/calc/layer';
+import type { Face, LayeredKey } from '../src/calc/layer';
+
+const s = (hasEntry: boolean, depth: number): KeyState => ({ hasEntry, depth });
+
+function key(state: KeyState, aria: string): LayeredKey {
+  const k = [...topKeys(state), ...padKeys].find((k) => k.aria === aria);
+  if (k === undefined) throw new Error(`no key ${aria}`);
+  return k;
+}
+const enabled = (f: Face | undefined): boolean => f !== undefined && f.disabled !== true;
+
+/** Every combination of entry/no entry and stack depth 0..2. */
+const states = [false, true].flatMap((e) => [0, 1, 2].map((d) => s(e, d)));
+const name = (st: KeyState) => `${st.hasEntry ? 'entry' : 'no entry'}, depth ${st.depth}`;
+
+describe('dropKey', () => {
+  test('with an entry it is CE and clears the entry', () => {
+    const k = dropKey(s(true, 1));
+    expect(view(false, k)).toMatchObject({ primary: 'CE', aria: 'CE clear entry', disabled: false });
+    expect(press(false, k).dispatch).toEqual({ type: 'clearEntry' });
+    expect(view(false, dropKey(s(true, 0)))).toMatchObject({ primary: 'CE', disabled: false });
+  });
+
+  test('with no entry and a stack it is drop', () => {
+    const k = dropKey(s(false, 1));
+    expect(view(false, k)).toMatchObject({ primary: 'drop', aria: 'drop', disabled: false });
+    expect(press(false, k).dispatch).toEqual({ type: 'op', op: 'drop' });
+  });
+
+  test('with no entry and an empty stack it is disabled', () => {
+    const k = dropKey(s(false, 0));
+    expect(view(false, k)).toMatchObject({ primary: 'drop', disabled: true });
+    expect(press(false, k)).toEqual({ dispatch: null, layerOn: false });
+  });
+
+  test('it is blank and disabled on the 2nd layer', () => {
+    expect(view(true, dropKey(s(true, 1)))).toMatchObject({ primary: null, second: null, disabled: true });
+    expect(view(true, dropKey(s(false, 1)))).toMatchObject({ primary: null, second: null, disabled: true });
+  });
+});
+
+describe('enable rules', () => {
+  test.each(states)('R↑, R↓ and swap need 2 stack items (%#)', (st) => {
+    for (const aria of ['R↑ roll up', 'R↓ roll down', 'swap']) {
+      expect(enabled(key(st, aria)), `${aria}, ${name(st)}`).toBe(st.depth >= 2);
+    }
+  });
+
+  test.each(states)('⌫ needs an entry (%#)', (st) => {
+    expect(enabled(key(st, '⌫ backspace')), name(st)).toBe(st.hasEntry);
+  });
+
+  test.each(states)('CHS needs a stack item or an entry (%#)', (st) => {
+    expect(enabled(key(st, 'CHS change sign')), name(st)).toBe(st.depth >= 1 || st.hasEntry);
+  });
+
+  test.each(states)('ABS needs a stack item (%#)', (st) => {
+    expect(enabled(key(st, 'CHS change sign').second), name(st)).toBe(st.depth >= 1);
+  });
+
+  test.each(states)('→abs, →rel and 12h/24h need a stack item and no entry (%#)', (st) => {
+    const want = st.depth >= 1 && !st.hasEntry;
+    const k = key(st, '→abs to absolute');
+    expect(enabled(k), `→abs, ${name(st)}`).toBe(want);
+    expect(enabled(k.second), `→rel, ${name(st)}`).toBe(want);
+    expect(!clockDisabled(st), `12h/24h, ${name(st)}`).toBe(want);
+  });
+
+  test.each(states)('every other key and 2nd action is always enabled (%#)', (st) => {
+    const ruled = ['R↑ roll up', 'R↓ roll down', 'swap', '⌫ backspace', 'CHS change sign', '→abs to absolute', 'drop', 'CE clear entry'];
+    for (const k of [...topKeys(st), ...padKeys].filter((k) => !ruled.includes(k.aria))) {
+      expect(enabled(k), `${k.aria}, ${name(st)}`).toBe(true);
+      if (k.second !== undefined) expect(enabled(k.second), `${k.second.aria}, ${name(st)}`).toBe(true);
+    }
+  });
+});

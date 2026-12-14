@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'preact/hooks';
+import { size } from '@timecalc/engine';
 import type { ClockStyle } from '@timecalc/engine';
 import { currentContext } from '../context';
 import { loadClock, loadStack, saveClock, saveStack } from '../storage';
@@ -47,7 +48,7 @@ export function App() {
       <Keypad
         clock={clock}
         hasEntry={state.entry !== ''}
-        hasStack={state.stack !== null}
+        depth={size(state.stack)}
         onAction={dispatch} onToggleClock={toggleClock} />
       <a class="textlink" href="./text.html">
         text mode

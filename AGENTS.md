@@ -16,7 +16,9 @@ on the keys and on `html`/`body`). So a disabled button is faked:
 - it gets the `is-disabled` class, which greys it out and turns off the pressed effect;
 - its click handler does nothing.
 
-On the keypad this is already wired up: give a `LayeredKey` `disabled: true`, or let the 2nd
-layer blank it, and `looks()` in `packages/ui/src/calc/Keypad.tsx` renders it this way, while
-`press()` in `layer.ts` dispatches nothing for it. A button outside that path must follow the
-same four rules by hand.
+On the keypad this is already wired up: give a `LayeredKey` (or its 2nd-layer face)
+`disabled: true`, or let the 2nd layer blank it, and `looks()` in
+`packages/ui/src/calc/Keypad.tsx` renders it this way, while `press()` in `layer.ts`
+dispatches nothing for it. The rules for when each key is enabled live with the key
+definitions in `keys.ts`, tested in `test/keys.test.ts`. A button outside that path must
+follow the same four rules by hand.

@@ -1,0 +1,107 @@
+import type { OpName } from '@timecalc/engine';
+import type { LayeredKey } from './layer';
+
+/** What the keys need to know to decide whether they can do anything. */
+export interface KeyState {
+  hasEntry: boolean;
+  /** Number of items on the stack. */
+  depth: number;
+}
+
+type PlainAction = 'backspace' | 'enter' | 'chs' | 'dateSep' | 'undo' | 'allClear';
+
+const ins = (text: string, label = text, aria = label, cls = ''): LayeredKey => ({
+  label,
+  aria,
+  action: { type: 'insert', text },
+  cls,
+});
+const op = (o: OpName, label: string, aria: string, cls = 'fn'): LayeredKey => ({
+  label,
+  aria,
+  action: { type: 'op', op: o },
+  cls,
+});
+const act = (type: PlainAction, label: string, aria: string, cls = 'fn'): LayeredKey => ({
+  label,
+  aria,
+  action: { type },
+  cls,
+});
+const unless = (disabled: boolean) => (disabled ? { disabled: true } : {});
+
+/** The 12h/24h key reformats the stack, so it only makes sense with a stack and no entry. */
+export const clockDisabled = (s: KeyState): boolean => s.depth < 1 || s.hasEntry;
+
+/**
+ * The drop key: CE while there is an entry to clear, drop while there is a stack to drop
+ * from, and disabled when there is neither. It has no 2nd-layer action.
+ */
+export function dropKey(s: KeyState): LayeredKey {
+  if (s.hasEntry) return { label: 'CE', aria: 'CE clear entry', cls: 'fn', action: { type: 'clearEntry' } };
+  return { ...op('drop', 'drop', 'drop'), ...unless(s.depth < 1) };
+}
+
+/**
+ * Functional keys after the 2nd key: five rows of four, the 12h/24h key (rendered
+ * separately) last. A key that could do nothing in the current state is disabled.
+ */
+export function topKeys(s: KeyState): LayeredKey[] {
+  const needPair = s.depth < 2;
+  const needStackNoEntry = clockDisabled(s);
+  return [
+    // row 1 (after 2nd)
+    { ...op('rollup', 'R↑', 'R↑ roll up'), ...unless(needPair) },
+    { ...op('rolldown', 'R↓', 'R↓ roll down'), ...unless(needPair) },
+    dropKey(s),
+    // row 2
+    ins('today ', 'today'),
+    {
+      ...ins('tomorrow ', 'tmrw', 'tmrw tomorrow'),
+      second: { label: 'yest', aria: 'yest yesterday', action: { type: 'insert', text: 'yesterday ' } },
+    },
+    act('allClear', 'AC', 'AC all clear', 'danger'),
+    { ...act('backspace', '⌫', '⌫ backspace'), ...unless(!s.hasEntry) },
+    // row 3
+    ins(' am ', 'am', 'am'),
+    op('now', 'now', 'now'),
+    act('undo', 'undo', 'undo'),
+    { ...op('swap', 'swap', 'swap'), ...unless(needPair) },
+    // row 4
+    ins(' pm ', 'pm', 'pm'),
+    ins('d'),
+    ins('h'),
+    {
+      ...act('chs', 'CHS', 'CHS change sign'),
+      ...unless(s.depth < 1 && !s.hasEntry),
+      second: {
+        label: 'ABS',
+        aria: 'ABS absolute value',
+        action: { type: 'op', op: 'abs' },
+        ...unless(s.depth < 1),
+      },
+    },
+    // row 5 (the 12h/24h key ends it)
+    {
+      ...op('toabs', '→abs', '→abs to absolute'),
+      ...unless(needStackNoEntry),
+      second: {
+        label: '→rel',
+        aria: '→rel to relative',
+        action: { type: 'op', op: 'torel' },
+        ...unless(needStackNoEntry),
+      },
+    },
+    ins('m'),
+    ins('s'),
+  ];
+}
+
+/** Number pad, with enter spanning the last two rows of the fourth column. */
+export const padKeys: LayeredKey[] = [
+  ins('7'), ins('8'), ins('9'), op('+', '+', '+ plus', 'arith'),
+  ins('4'), ins('5'), ins('6'), op('-', '−', '− minus', 'arith'),
+  ins('1'), ins('2'), ins('3'),
+  ins('0'), ins(':'), act('dateSep', 'date', 'date separator', 'fn'),
+  act('enter', 'enter', 'enter', 'enter'),
+];
