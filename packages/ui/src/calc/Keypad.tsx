@@ -3,7 +3,7 @@ import type { ClockStyle } from '@timecalc/engine';
 import type { Action } from './state';
 import { press, view } from './layer';
 import type { KeyView, LayeredKey } from './layer';
-import { clockDisabled, padKeys, topKeys } from './keys';
+import { clockDisabled, clockSecond, padKeys, topKeys } from './keys';
 import type { KeyState } from './keys';
 
 interface Props extends KeyState {
@@ -48,14 +48,21 @@ export function Keypad({ clock, onAction, onToggleClock, ...state }: Props) {
     );
   };
 
-  // The clock key toggles a display setting rather than dispatching an Action, so it
-  // takes its looks from view() but handles its own click.
-  const clockView = view(layerOn, {
+  // On the default layer the clock key toggles a display setting rather than dispatching
+  // an Action, so it takes its looks from view() but handles that click itself. Its 2nd
+  // layer (→int) is an ordinary Action and goes through press().
+  const clockFace = {
     label: clock,
     aria: `${clock} clock style, switch`,
     cls: 'fn clock',
     disabled: clockDisabled(state),
-  });
+    second: clockSecond(state),
+  };
+  const clockView = view(layerOn, clockFace);
+  const onClock = () => {
+    if (layerOn) onPress({ ...clockFace, action: clockFace.second.action });
+    else if (!clockView.disabled) onToggleClock();
+  };
 
   return (
     <div class="keypad">
@@ -73,11 +80,10 @@ export function Keypad({ clock, onAction, onToggleClock, ...state }: Props) {
         <button
           type="button"
           {...looks(clockView)}
-          onClick={() => {
-            if (!clockView.disabled) onToggleClock();
-          }}
+          onClick={onClock}
         >
-          {clockView.primary}
+          {clockView.primary !== null && <span class="primary">{clockView.primary}</span>}
+          {clockView.second !== null && <span class="second">{clockView.second}</span>}
         </button>
       </div>
       <div class="grid pad">{padKeys.map(render)}</div>

@@ -1,5 +1,5 @@
 import { applyOp, parseValue, push, tokenize } from '@timecalc/engine';
-import type { Context, OpName, Result, Stack, Value } from '@timecalc/engine';
+import type { Context, OpName, Result, Stack, TotalUnit, Value } from '@timecalc/engine';
 
 export interface CalcState {
   readonly stack: Stack;
@@ -9,6 +9,8 @@ export interface CalcState {
   /** Undone stacks, oldest first; redo restores the last. Cleared by any new stack change. */
   readonly future: readonly Stack[];
   readonly error: string | null;
+  /** The unit X is shown as a total in (→tot h etc.), until the stack next changes. */
+  readonly total: TotalUnit | null;
 }
 
 export type Action =
@@ -20,6 +22,10 @@ export type Action =
   | { type: 'op'; op: OpName }
   | { type: 'undo' }
   | { type: 'redo' }
+  /** Shows X, an interval, as a total in one unit until the stack next changes. */
+  | { type: 'showTotal'; unit: TotalUnit }
+  /** →int: turns the total view off, leaving the stack alone. */
+  | { type: 'hideTotal' }
   /** CE: clears the entry and its error; a no-op with no entry. */
   | { type: 'clearEntry' }
   /** AC: clears the entry and the whole stack (the stack is undoable). */
@@ -33,6 +39,7 @@ export const initialState = (stack: Stack = null): CalcState => ({
   history: [],
   future: [],
   error: null,
+  total: null,
 });
 
 /** Parses the entry text: null for an empty entry, else the single value it holds. */
@@ -72,7 +79,18 @@ function withError(state: CalcState, message: string): CalcState {
  */
 function commit(state: CalcState, stack: Stack): CalcState {
   const history = [...state.history, state.stack].slice(-HISTORY_LIMIT);
-  return { stack, entry: '', history, future: [], error: null };
+  return { ...state, stack, entry: '', history, future: [], error: null };
+}
+
+/** Whether X is an interval with nothing being typed: what →tot needs. */
+function canShowTotal(state: CalcState): boolean {
+  return state.entry === '' && state.stack !== null && state.stack.value.kind === 'interval';
+}
+
+export function reduce(state: CalcState, action: Action, ctx: Context): CalcState {
+  const after = next(state, action, ctx);
+  // A total view lasts only until the stack changes, whatever changed it.
+  return after.stack !== state.stack && after.total !== null ? { ...after, total: null } : after;
 }
 
 /** Applies op to the stack, first pushing the pending entry if there is one. */
@@ -85,8 +103,13 @@ function runOp(state: CalcState, op: OpName, ctx: Context): CalcState {
   return commit(state, result.value);
 }
 
-export function reduce(state: CalcState, action: Action, ctx: Context): CalcState {
+function next(state: CalcState, action: Action, ctx: Context): CalcState {
   switch (action.type) {
+    case 'showTotal':
+      if (!canShowTotal(state)) return state;
+      return { ...state, total: action.unit };
+    case 'hideTotal':
+      return state.total === null ? state : { ...state, total: null };
     case 'insert':
       return { ...state, entry: state.entry + action.text, error: null };
     case 'dateSep':

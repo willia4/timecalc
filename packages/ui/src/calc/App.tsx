@@ -44,13 +44,15 @@ export function App() {
 
   return (
     <main class="app">
-      <Display stack={state.stack} entry={state.entry} error={state.error} clock={clock} ctx={currentContext()} />
+      <Display stack={state.stack} entry={state.entry} error={state.error} clock={clock} ctx={currentContext()} total={state.total} />
       <Keypad
         clock={clock}
         hasEntry={state.entry !== ''}
         depth={size(state.stack)}
         canUndo={state.history.length > 0}
         canRedo={state.future.length > 0}
+        xIsInterval={state.stack !== null && state.stack.value.kind === 'interval'}
+        showingTotal={state.total !== null}
         onAction={dispatch} onToggleClock={toggleClock} />
     </main>
   );

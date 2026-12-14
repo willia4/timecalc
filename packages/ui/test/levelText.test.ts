@@ -32,3 +32,14 @@ describe('levelText', () => {
     expect(levelText(v('1d2h'), '24h', ctx)).toBe('1d 02:00');
   });
 });
+
+describe('levelText with a total unit', () => {
+  test('an interval is shown as a total in that unit', () => {
+    expect(levelText(v('1d2h30m'), '24h', ctx, 'h')).toBe('26.5h');
+    expect(levelText(v('1h20m'), '24h', ctx, 'h')).toBe('≈1.33h');
+  });
+
+  test('a timestamp ignores it', () => {
+    expect(levelText(v('2026-12-17 13:02:02'), '24h', ctx, 'h')).toBe('[Thu] 2026-12-17 13:02:02');
+  });
+});

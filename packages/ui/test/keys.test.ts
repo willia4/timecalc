@@ -1,14 +1,23 @@
 import { describe, expect, test } from 'vitest';
-import { clockDisabled, dropKey, padKeys, topKeys } from '../src/calc/keys';
+import { clockDisabled, clockSecond, dropKey, padKeys, topKeys } from '../src/calc/keys';
 import type { KeyState } from '../src/calc/keys';
 import { press, view } from '../src/calc/layer';
 import type { Face, LayeredKey } from '../src/calc/layer';
 
-const s = (hasEntry: boolean, depth: number, canUndo = true, canRedo = true): KeyState => ({
+const s = (
+  hasEntry: boolean,
+  depth: number,
+  canUndo = true,
+  canRedo = true,
+  xIsInterval = false,
+  showingTotal = false,
+): KeyState => ({
   hasEntry,
   depth,
   canUndo,
   canRedo,
+  xIsInterval,
+  showingTotal,
 });
 
 function key(state: KeyState, aria: string): LayeredKey {
@@ -63,8 +72,14 @@ describe('enable rules', () => {
     expect(enabled(key(st, 'CHS change sign')), name(st)).toBe(st.depth >= 1 || st.hasEntry);
   });
 
-  test.each(states)('ABS needs a stack item (%#)', (st) => {
-    expect(enabled(key(st, 'CHS change sign').second), name(st)).toBe(st.depth >= 1);
+  test.each([
+    [false, false],
+    [false, true],
+    [true, false],
+    [true, true],
+  ])('ABS needs an interval X and no entry: entry %j, interval X %j', (hasEntry, xIsInterval) => {
+    const st = s(hasEntry, 1, true, true, xIsInterval);
+    expect(enabled(key(st, 'CHS change sign').second)).toBe(xIsInterval && !hasEntry);
   });
 
   test.each(states)('→abs, →rel and 12h/24h need a stack item and no entry (%#)', (st) => {
@@ -88,11 +103,39 @@ describe('enable rules', () => {
     expect(enabled(k.second)).toBe(canRedo);
   });
 
+  test.each([
+    [false, false],
+    [false, true],
+    [true, false],
+    [true, true],
+  ])('d, h, m and s stay enabled; their →tot 2nd actions need an interval X and no entry: entry %j, interval X %j', (hasEntry, xIsInterval) => {
+    for (const [unit, aria] of [['d', 'days'], ['h', 'hours'], ['m', 'minutes'], ['s', 'seconds']] as const) {
+      const k = key(s(hasEntry, 1, true, true, xIsInterval), unit);
+      expect(enabled(k), unit).toBe(true);
+      expect(k.second?.label).toBe(`→tot ${unit}`);
+      expect(k.second?.aria).toBe(`→tot ${unit} total ${aria}`);
+      expect(k.second?.action).toEqual({ type: 'showTotal', unit });
+      expect(enabled(k.second), `→tot ${unit}`).toBe(xIsInterval && !hasEntry);
+    }
+  });
+
   test.each(states)('every other key and 2nd action is always enabled (%#)', (st) => {
-    const ruled = ['R↑ roll up', 'R↓ roll down', 'swap', '⌫ backspace', 'CHS change sign', '→abs to absolute', 'drop', 'CE clear entry', 'undo'];
+    const ruled = ['R↑ roll up', 'R↓ roll down', 'swap', '⌫ backspace', 'CHS change sign', '→abs to absolute', 'drop', 'CE clear entry', 'undo', 'd', 'h', 'm', 's'];
     for (const k of [...topKeys(st), ...padKeys].filter((k) => !ruled.includes(k.aria))) {
       expect(enabled(k), `${k.aria}, ${name(st)}`).toBe(true);
       if (k.second !== undefined) expect(enabled(k.second), `${k.second.aria}, ${name(st)}`).toBe(true);
     }
+  });
+});
+
+describe('clockSecond', () => {
+  test('→int turns the total view off', () => {
+    const f = clockSecond(s(false, 1, true, true, true, true));
+    expect(f).toMatchObject({ label: '→int', aria: '→int show as interval', action: { type: 'hideTotal' } });
+    expect(enabled(f)).toBe(true);
+  });
+
+  test('it is disabled unless a total is showing', () => {
+    expect(enabled(clockSecond(s(false, 1, true, true, true, false)))).toBe(false);
   });
 });

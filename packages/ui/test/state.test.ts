@@ -209,3 +209,69 @@ describe('reducer', () => {
     expect(top(split)).toBe(top(joined));
   });
 });
+
+describe('total view', () => {
+  const withInterval = () => initialState(stackOf('1d2h30m', '5h'));
+
+  test('showTotal sets the unit X is shown in, without changing the stack or history', () => {
+    const s0 = withInterval();
+    const s = run(s0, { type: 'showTotal', unit: 'h' });
+    expect(s.total).toBe('h');
+    expect(s.stack).toBe(s0.stack);
+    expect(s.history).toBe(s0.history);
+  });
+
+  test('another unit replaces it', () => {
+    expect(run(withInterval(), { type: 'showTotal', unit: 'h' }, { type: 'showTotal', unit: 'm' }).total).toBe('m');
+  });
+
+  test.each<[string, Action[]]>([
+    ['an op', [{ type: 'op', op: 'swap' }]],
+    ['enter', [{ type: 'enter' }]],
+    ['undo', [{ type: 'undo' }]],
+    ['AC', [{ type: 'allClear' }]],
+  ])('any stack change clears it: %s', (_name, actions) => {
+    let s = run(withInterval(), type('1h'), { type: 'enter' }, { type: 'showTotal', unit: 'h' });
+    s = run(s, ...actions);
+    expect(s.total).toBeNull();
+  });
+
+  test('redo clears it', () => {
+    let s = run(withInterval(), type('1h'), { type: 'enter' }, { type: 'undo' }, { type: 'showTotal', unit: 'h' });
+    s = run(s, { type: 'redo' });
+    expect(s.total).toBeNull();
+  });
+
+  test('typing and a failed op leave it alone', () => {
+    let s = run(initialState(stackOf('1h')), { type: 'showTotal', unit: 'h' });
+    expect(run(s, type('2')).total).toBe('h');
+    s = run(s, { type: 'op', op: '+' }); // one item: fails
+    expect(s.error).not.toBeNull();
+    expect(s.total).toBe('h');
+  });
+
+  test('it does nothing unless X is an interval and there is no entry', () => {
+    const tsX = initialState(stackOf('today 12:00'));
+    expect(reduce(tsX, { type: 'showTotal', unit: 'h' }, ctx)).toBe(tsX);
+    const empty0 = initialState();
+    expect(reduce(empty0, { type: 'showTotal', unit: 'h' }, ctx)).toBe(empty0);
+    const typing = run(withInterval(), type('3'));
+    expect(reduce(typing, { type: 'showTotal', unit: 'h' }, ctx)).toBe(typing);
+  });
+});
+
+describe('hideTotal', () => {
+  test('turns the total view off without touching the stack or history', () => {
+    const s0 = run(initialState(stackOf('1d2h30m')), { type: 'showTotal', unit: 'h' });
+    const s = run(s0, { type: 'hideTotal' });
+    expect(s.total).toBeNull();
+    expect(s.stack).toBe(s0.stack);
+    expect(s.history).toBe(s0.history);
+    expect(s.future).toBe(s0.future);
+  });
+
+  test('is a no-op with no total view', () => {
+    const s0 = initialState(stackOf('1h'));
+    expect(reduce(s0, { type: 'hideTotal' }, ctx)).toBe(s0);
+  });
+});

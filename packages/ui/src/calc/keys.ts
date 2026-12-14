@@ -1,5 +1,5 @@
-import type { OpName } from '@timecalc/engine';
-import type { LayeredKey } from './layer';
+import type { OpName, TotalUnit } from '@timecalc/engine';
+import type { Face, LayeredKey } from './layer';
 
 /** What the keys need to know to decide whether they can do anything. */
 export interface KeyState {
@@ -10,6 +10,10 @@ export interface KeyState {
   canUndo: boolean;
   /** There is an undone stack change to redo. */
   canRedo: boolean;
+  /** X is an interval, so it can be shown as a total in one unit. */
+  xIsInterval: boolean;
+  /** X is being shown as a total (→tot), so →int can turn that off. */
+  showingTotal: boolean;
 }
 
 type PlainAction = 'backspace' | 'enter' | 'chs' | 'dateSep' | 'undo' | 'allClear';
@@ -36,6 +40,27 @@ const unless = (disabled: boolean) => (disabled ? { disabled: true } : {});
 
 /** The 12h/24h key reformats the stack, so it only makes sense with a stack and no entry. */
 export const clockDisabled = (s: KeyState): boolean => s.depth < 1 || s.hasEntry;
+
+/** The 12h/24h key's 2nd action: →int turns a →tot view back into a plain interval. */
+export const clockSecond = (s: KeyState): Face => ({
+  label: '→int',
+  aria: '→int show as interval',
+  action: { type: 'hideTotal' },
+  ...unless(!s.showingTotal),
+});
+
+const UNIT_NAMES: Record<TotalUnit, string> = { d: 'days', h: 'hours', m: 'minutes', s: 'seconds' };
+
+/** A unit key types its unit; its 2nd action shows an interval X as a total in that unit. */
+const unitKey = (unit: TotalUnit, s: KeyState): LayeredKey => ({
+  ...ins(unit),
+  second: {
+    label: `→tot ${unit}`,
+    aria: `→tot ${unit} total ${UNIT_NAMES[unit]}`,
+    action: { type: 'showTotal', unit },
+    ...unless(!s.xIsInterval || s.hasEntry),
+  },
+});
 
 /**
  * The drop key: CE while there is an entry to clear, drop while there is a stack to drop
@@ -77,8 +102,8 @@ export function topKeys(s: KeyState): LayeredKey[] {
     { ...op('swap', 'swap', 'swap'), ...unless(needPair) },
     // row 4
     ins(' pm ', 'pm', 'pm'),
-    ins('d'),
-    ins('h'),
+    unitKey('d', s),
+    unitKey('h', s),
     {
       ...act('chs', 'CHS', 'CHS change sign'),
       ...unless(s.depth < 1 && !s.hasEntry),
@@ -86,7 +111,8 @@ export function topKeys(s: KeyState): LayeredKey[] {
         label: 'ABS',
         aria: 'ABS absolute value',
         action: { type: 'op', op: 'abs' },
-        ...unless(s.depth < 1),
+        // Only an interval has an absolute value. Mid-entry, CHS already edits the sign.
+        ...unless(!s.xIsInterval || s.hasEntry),
       },
     },
     // row 5 (the 12h/24h key ends it)
@@ -100,8 +126,8 @@ export function topKeys(s: KeyState): LayeredKey[] {
         ...unless(needStackNoEntry),
       },
     },
-    ins('m'),
-    ins('s'),
+    unitKey('m', s),
+    unitKey('s', s),
   ];
 }
 

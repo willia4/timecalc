@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { formatCanonical, formatDisplay, weekday } from '../src/format';
+import { formatCanonical, formatDisplay, formatTotal, weekday } from '../src/format';
 import { makeContext } from '../src/calendar';
 import { tokenize, parseValue } from '../src/parse';
 import { at, ctx, expectValue, iv, rel, unwrap } from './helpers';
@@ -53,4 +53,20 @@ describe('weekday', () => {
   test('a relative timestamp outside the calendar has no weekday', () => {
     expect(weekday(rel(4_000_000, 0), ctx)).toBeNull();
   });
+});
+
+describe('formatTotal', () => {
+  test.each([
+    [iv(86400 + 9000), 'h', '26.5h'],
+    [iv(86400 + 9000), 'm', '1590m'],
+    [iv(86400 + 9000), 's', '95400s'],
+    [iv(86400 + 9000), 'd', '≈1.1d'],
+    [iv(4800), 'h', '≈1.33h'],
+    [iv(36), 'h', '0.01h'],
+    [iv(-5400), 'h', '-1.5h'],
+    [iv(-4800), 'h', '≈-1.33h'],
+    [iv(0), 'h', '0h'],
+    [iv(17), 'h', '≈0h'],
+    [iv(86400 * 3), 'd', '3d'],
+  ] as const)('case %#', (v, unit, text) => expect(formatTotal(v, unit)).toBe(text));
 });

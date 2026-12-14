@@ -71,3 +71,21 @@ export function weekday(v: Value, ctx: Context): string | null {
   const date = addDays(ctx.today, v.dayOffset);
   return date.ok ? (WEEKDAYS[date.value.dayOfWeek - 1] ?? null) : null;
 }
+
+export type TotalUnit = 'd' | 'h' | 'm' | 's';
+
+const UNIT_SECONDS: Record<TotalUnit, number> = { d: 86400, h: 3600, m: 60, s: 1 };
+
+/**
+ * An interval as a total in one unit, to at most two decimals with trailing zeros
+ * dropped (`26.5h`, `1590m`). A leading `≈` marks a total the decimals do not show
+ * exactly (`≈1.33h`).
+ */
+export function formatTotal(v: Interval, unit: TotalUnit): string {
+  const per = UNIT_SECONDS[unit];
+  const abs = Math.abs(v.seconds);
+  const hundredths = Math.round((abs * 100) / per);
+  const approx = (abs * 100) % per !== 0 ? '≈' : '';
+  const sign = v.seconds < 0 && hundredths !== 0 ? '-' : '';
+  return `${approx}${sign}${hundredths / 100}${unit}`;
+}
