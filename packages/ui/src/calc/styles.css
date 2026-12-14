@@ -10,7 +10,8 @@
   --key-enter-fg: #fff;
   --key-danger: #d93025;
   --key-danger-fg: #fff;
-  --key-second: #c25a00;
+  --key-second: #b35200;
+  --key-second-bg: #b35200;
   --key-second-fg: #fff;
   --key-border: #c4c4cc;
   --error-bg: #fde4e4;
@@ -34,6 +35,7 @@
     --key-danger: #e5483d;
     --key-danger-fg: #fff;
     --key-second: #f08a24;
+    --key-second-bg: #b35200;
     --key-second-fg: #fff;
     --key-border: #48484c;
     --error-bg: #4a1a1a;
@@ -222,7 +224,7 @@ body {
 /* .keypad prefix: outranks .key.fn and friends, which come later in this file. */
 .keypad .key.second-key.on,
 .keypad .key.second-active {
-  background: var(--key-second);
+  background: var(--key-second-bg);
   color: var(--key-second-fg);
   border-color: transparent;
 }
