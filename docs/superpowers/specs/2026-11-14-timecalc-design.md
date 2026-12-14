@@ -30,7 +30,10 @@ offline, and is just static files with no backend.
 - Weeks, months, or years as units of arithmetic. Days are the largest unit.
 - Precision below a second.
 - Multiplication, division, or any other arithmetic.
-- A backend, accounts, sync, or a CI/CD pipeline.
+- A backend, accounts, or sync.
+- A CI/CD pipeline. *(Later reversed: GitHub Actions now run the tests on every push
+  and pull request, and build a release zip for each version tag. Deploying stays
+  manual.)*
 
 ## Anti-goals (failure even if it "works")
 
