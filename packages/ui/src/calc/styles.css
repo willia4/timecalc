@@ -8,6 +8,8 @@
   --key-arith: #c9d8ff;
   --key-enter: #2c6df0;
   --key-enter-fg: #fff;
+  --key-danger: #d93025;
+  --key-danger-fg: #fff;
   --key-border: #c4c4cc;
   --error-bg: #fde4e4;
   --error-fg: #a01212;
@@ -27,6 +29,8 @@
     --key-arith: #2b4170;
     --key-enter: #3b7bff;
     --key-enter-fg: #fff;
+    --key-danger: #e5483d;
+    --key-danger-fg: #fff;
     --key-border: #48484c;
     --error-bg: #4a1a1a;
     --error-fg: #ffb4b4;
@@ -200,6 +204,12 @@ body {
   font-size: 0.95rem;
 }
 
+.key.danger {
+  background: var(--key-danger);
+  color: var(--key-danger-fg);
+  border-color: transparent;
+}
+
 .key.arith {
   background: var(--key-arith);
   font-size: 1.3rem;
@@ -221,7 +231,8 @@ body {
   padding: 2px 8px;
 }
 
-.key.clock {
+.key.clock,
+.key.wide {
   grid-column: span 2;
 }
 

@@ -3,6 +3,7 @@ import type { Action } from './state';
 
 interface Props {
   clock: ClockStyle;
+  hasEntry: boolean;
   onAction: (a: Action) => void;
   onToggleClock: () => void;
 }
@@ -14,7 +15,7 @@ interface Key {
   cls: string;
 }
 
-type PlainAction = 'backspace' | 'enter' | 'chs' | 'dateSep' | 'undo' | 'clearEntry';
+type PlainAction = 'backspace' | 'enter' | 'chs' | 'dateSep' | 'undo' | 'ceAc';
 
 const ins = (text: string, label = text, aria = label, cls = ''): Key => ({
   label,
@@ -35,15 +36,14 @@ const act = (type: PlainAction, label: string, aria: string, cls = 'fn'): Key =>
   cls,
 });
 
-// Functional keys, four per row.
-const topKeys: Key[] = [
+// Functional keys, four per row. The CE/AC key reads CE while there is an entry to clear.
+const topKeys = (hasEntry: boolean): Key[] => [
   op('swap', 'swap', 'swap'),
   op('rollup', 'R↑', 'R↑ roll up'),
   op('rolldown', 'R↓', 'R↓ roll down'),
   op('drop', 'drop', 'drop'),
-  op('clear', 'clear', 'clear stack'),
   act('undo', 'undo', 'undo'),
-  act('clearEntry', 'CE', 'CE clear entry'),
+  hasEntry ? act('ceAc', 'CE', 'CE clear entry', 'fn wide') : act('ceAc', 'AC', 'AC all clear', 'danger wide'),
   act('backspace', '⌫', '⌫ backspace'),
   ins('today ', 'today'),
   ins('tomorrow ', 'tmrw', 'tmrw tomorrow'),
@@ -69,7 +69,7 @@ const padKeys: Key[] = [
   ins('0'), ins(':'), act('dateSep', 'date', 'date separator', 'fn'),
 ];
 
-export function Keypad({ clock, onAction, onToggleClock }: Props) {
+export function Keypad({ clock, hasEntry, onAction, onToggleClock }: Props) {
   const render = (k: Key, i: number) => (
     <button
       type="button"
@@ -84,7 +84,7 @@ export function Keypad({ clock, onAction, onToggleClock }: Props) {
   return (
     <div class="keypad">
       <div class="grid">
-        {topKeys.map(render)}
+        {topKeys(hasEntry).map(render)}
         <button
           type="button"
           class="key fn clock"

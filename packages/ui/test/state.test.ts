@@ -107,6 +107,34 @@ describe('reducer', () => {
     expect(run(initialState(), type('12'), { type: 'clearEntry' }).entry).toBe('');
   });
 
+  test('ceAc with an entry clears only the entry and its error', () => {
+    let s = run(initialState(stackOf('1h')), type('12'));
+    s = { ...s, error: 'boom' };
+    s = run(s, { type: 'ceAc' });
+    expect(s.entry).toBe('');
+    expect(s.error).toBeNull();
+    expect(size(s.stack)).toBe(1);
+    expect(s.history.length).toBe(0);
+  });
+
+  test('ceAc with no entry clears the stack, and undo restores it', () => {
+    const before = stackOf('1h', '2h');
+    let s = run(initialState(before), { type: 'ceAc' });
+    expect(s.stack).toBe(empty);
+    expect(s.error).toBeNull();
+    s = run(s, { type: 'undo' });
+    expect(s.stack).toBe(before);
+  });
+
+  test('ceAc on an empty stack adds no undo step', () => {
+    const e = initialState();
+    expect(reduce(e, { type: 'ceAc' }, ctx)).toBe(e);
+    const withError = run(e, { type: 'op', op: '+' });
+    const cleared = run(withError, { type: 'ceAc' });
+    expect(cleared.error).toBeNull();
+    expect(cleared.history.length).toBe(0);
+  });
+
   test('split am/pm entry parses like the joined form', () => {
     const split = run(initialState(), type('3:30'), type(' am'), { type: 'enter' });
     const joined = run(initialState(), type('3:30am'), { type: 'enter' });
