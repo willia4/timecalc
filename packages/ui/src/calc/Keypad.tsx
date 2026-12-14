@@ -3,9 +3,12 @@ import type { ClockStyle, OpName } from '@timecalc/engine';
 import type { Action } from './state';
 import { press, view } from './layer';
 import type { LayeredKey } from './layer';
+import { dropKey } from './contextKeys';
 
 interface Props {
   clock: ClockStyle;
+  hasEntry: boolean;
+  hasStack: boolean;
   onAction: (a: Action) => void;
   onToggleClock: () => void;
 }
@@ -31,18 +34,15 @@ const act = (type: PlainAction, label: string, aria: string, cls = 'fn'): Layere
   cls,
 });
 
-// Functional keys after the 2nd key, four per row. Backspace carries CE and tomorrow
-// carries yesterday on their 2nd layers.
-const topKeys: LayeredKey[] = [
+// Functional keys after the 2nd key, four per row. The drop key turns into CE while there
+// is an entry (see dropKey). Tomorrow carries yesterday on its 2nd layer.
+const topKeys = (hasEntry: boolean, hasStack: boolean): LayeredKey[] => [
   op('rollup', 'R↑', 'R↑ roll up'),
   op('rolldown', 'R↓', 'R↓ roll down'),
-  op('drop', 'drop', 'drop'),
+  dropKey(hasEntry, hasStack),
   act('undo', 'undo', 'undo'),
   act('allClear', 'AC', 'AC all clear', 'danger wide'),
-  {
-    ...act('backspace', '⌫', '⌫ backspace'),
-    second: { label: 'CE', aria: 'CE clear entry', action: { type: 'clearEntry' } },
-  },
+  act('backspace', '⌫', '⌫ backspace'),
   ins('today ', 'today'),
   {
     ...ins('tomorrow ', 'tmrw', 'tmrw tomorrow'),
@@ -71,7 +71,7 @@ const padKeys: LayeredKey[] = [
   act('enter', 'enter', 'enter', 'enter'),
 ];
 
-export function Keypad({ clock, onAction, onToggleClock }: Props) {
+export function Keypad({ clock, hasEntry, hasStack, onAction, onToggleClock }: Props) {
   const [layerOn, setLayerOn] = useState(false);
 
   const onPress = (k: LayeredKey) => {
@@ -82,13 +82,17 @@ export function Keypad({ clock, onAction, onToggleClock }: Props) {
 
   const render = (k: LayeredKey, i: number) => {
     const v = view(layerOn, k);
+    // A soft-disabled key stays a live button (so iOS doesn't double-tap-zoom on it); it is
+    // greyed out by CSS and press() dispatches nothing for it.
+    const soft = v.disabled && k.softDisable === true;
     return (
       <button
         type="button"
         key={i}
-        class={`key ${v.cls}`}
+        class={`key ${v.cls}${soft ? ' is-disabled' : ''}`}
         aria-label={v.aria}
-        disabled={v.disabled}
+        aria-disabled={soft ? 'true' : undefined}
+        disabled={v.disabled && !soft}
         onClick={() => onPress(k)}
       >
         {v.primary !== null && <span class="primary">{v.primary}</span>}
@@ -113,7 +117,7 @@ export function Keypad({ clock, onAction, onToggleClock }: Props) {
         >
           2nd
         </button>
-        {topKeys.map(render)}
+        {topKeys(hasEntry, hasStack).map(render)}
         <button
           type="button"
           class={`key ${clockView.cls}`}

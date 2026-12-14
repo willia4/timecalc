@@ -44,7 +44,11 @@ export function App() {
   return (
     <main class="app">
       <Display stack={state.stack} entry={state.entry} error={state.error} clock={clock} />
-      <Keypad clock={clock} onAction={dispatch} onToggleClock={toggleClock} />
+      <Keypad
+        clock={clock}
+        hasEntry={state.entry !== ''}
+        hasStack={state.stack !== null}
+        onAction={dispatch} onToggleClock={toggleClock} />
       <a class="textlink" href="./text.html">
         text mode
       </a>

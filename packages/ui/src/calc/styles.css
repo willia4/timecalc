@@ -201,18 +201,21 @@ body {
   line-height: 1.1;
 }
 
-.key:active:not(:disabled) {
+.key:active:not(:disabled, .is-disabled) {
   filter: brightness(0.85);
 }
 
-.key:disabled {
+/* .is-disabled: a soft-disabled key, still a live button for iOS but styled as disabled. */
+.key:disabled,
+.key.is-disabled {
   cursor: default;
+  color: var(--muted);
 }
 
 /* Coloured keys (AC, enter, + and −) drop their colour while disabled, so they don't look tappable. */
-.keypad .key.danger:disabled,
-.keypad .key.enter:disabled,
-.keypad .key.arith:disabled {
+.keypad .key.danger:is(:disabled, .is-disabled),
+.keypad .key.enter:is(:disabled, .is-disabled),
+.keypad .key.arith:is(:disabled, .is-disabled) {
   background: var(--key-fn);
   border-color: var(--key-border);
 }

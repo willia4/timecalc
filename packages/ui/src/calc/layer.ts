@@ -11,6 +11,13 @@ export interface Face {
 export interface LayeredKey extends Face {
   cls: string;
   second?: Face;
+  /** Disabled on the default layer (shows its label but does nothing). */
+  disabled?: boolean;
+  /**
+   * When disabled, render as a styled, aria-disabled button rather than with the `disabled`
+   * attribute. iOS Safari double-tap-zooms the page on real disabled buttons.
+   */
+  softDisable?: boolean;
 }
 
 /** How a key renders for a given layer state. */
@@ -24,7 +31,7 @@ export interface KeyView {
 
 /** What pressing a key dispatches, and the layer state after the press. */
 export function press(layerOn: boolean, key: LayeredKey): { dispatch: Action | null; layerOn: boolean } {
-  if (!layerOn) return { dispatch: key.action, layerOn: false };
+  if (!layerOn) return { dispatch: key.disabled === true ? null : key.action, layerOn: false };
   if (key.second === undefined) return { dispatch: null, layerOn: true };
   return { dispatch: key.second.action, layerOn: false };
 }
@@ -33,7 +40,13 @@ export function press(layerOn: boolean, key: LayeredKey): { dispatch: Action | n
 export function view(layerOn: boolean, key: Omit<LayeredKey, 'action'>): KeyView {
   const second = key.second;
   if (!layerOn) {
-    return { primary: key.label, second: second?.label ?? null, aria: key.aria, disabled: false, cls: key.cls };
+    return {
+      primary: key.label,
+      second: second?.label ?? null,
+      aria: key.aria,
+      disabled: key.disabled === true,
+      cls: key.cls,
+    };
   }
   if (second === undefined) {
     return { primary: null, second: null, aria: key.aria, disabled: true, cls: key.cls };
