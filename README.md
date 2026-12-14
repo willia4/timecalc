@@ -107,7 +107,7 @@ To deploy, copy `dist/` to any static host, at the site root or under a subpath.
 
 ## How it was made
 
-TimeCalc was designed by [https://jameswilliams.me](James Williams) and written by
+TimeCalc was designed by [James Williams](https://jameswilliams.me) and written by
 [Claude](https://www.anthropic.com/claude).
 
 Claude wrote 100% of the code, tests and documentation, and helped iterate on the
