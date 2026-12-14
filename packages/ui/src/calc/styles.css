@@ -209,6 +209,14 @@ body {
   cursor: default;
 }
 
+/* Coloured keys (AC, enter, + and −) drop their colour while disabled, so they don't look tappable. */
+.keypad .key.danger:disabled,
+.keypad .key.enter:disabled,
+.keypad .key.arith:disabled {
+  background: var(--key-fn);
+  border-color: var(--key-border);
+}
+
 /* 2nd-layer label under the default one. */
 .key .second {
   color: var(--key-second);
