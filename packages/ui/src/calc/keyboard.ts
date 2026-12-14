@@ -1,6 +1,9 @@
 import type { Action } from './state';
 
-const DATE_PREFIX = /^\d{4}(-\d{2})?$/;
+// While typing a date, '-' and the space before a time act as the keypad's date key,
+// which pads a one-digit month or day.
+const DATE_PREFIX = /^\d{4}(-\d{1,2})?$/;
+const FULL_DATE = /^\d{4}-\d{1,2}-\d{1,2}$/;
 
 export function keyToAction(
   key: string,
@@ -20,7 +23,10 @@ export function keyToAction(
     case '+':
       return { type: 'op', op: '+' };
     case '-':
-      return DATE_PREFIX.test(entry) ? { type: 'insert', text: '-' } : { type: 'op', op: '-' };
+      return DATE_PREFIX.test(entry) ? { type: 'dateSep' } : { type: 'op', op: '-' };
+    case ' ':
+      if (FULL_DATE.test(entry)) return { type: 'dateSep' };
+      break;
   }
   if (key.length === 1 && /[0-9:a-zA-Z ]/.test(key)) return { type: 'insert', text: key };
   return null;

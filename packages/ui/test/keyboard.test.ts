@@ -5,11 +5,20 @@ const noMods = { ctrl: false, meta: false };
 
 describe('keyToAction', () => {
   test('minus key rule', () => {
-    expect(keyToAction('-', noMods, '2026')).toEqual({ type: 'insert', text: '-' });
-    expect(keyToAction('-', noMods, '2026-11')).toEqual({ type: 'insert', text: '-' });
+    expect(keyToAction('-', noMods, '2026')).toEqual({ type: 'dateSep' });
+    expect(keyToAction('-', noMods, '2026-11')).toEqual({ type: 'dateSep' });
+    expect(keyToAction('-', noMods, '2026-1')).toEqual({ type: 'dateSep' });
     expect(keyToAction('-', noMods, '2026-11-14')).toEqual({ type: 'op', op: '-' });
+    expect(keyToAction('-', noMods, '2026-11-3')).toEqual({ type: 'op', op: '-' });
     expect(keyToAction('-', noMods, '45m')).toEqual({ type: 'op', op: '-' });
     expect(keyToAction('-', noMods, '')).toEqual({ type: 'op', op: '-' });
+  });
+
+  test('space after a full date is the date key, so a one-digit day is padded', () => {
+    expect(keyToAction(' ', noMods, '2026-11-3')).toEqual({ type: 'dateSep' });
+    expect(keyToAction(' ', noMods, '2026-1-14')).toEqual({ type: 'dateSep' });
+    expect(keyToAction(' ', noMods, '2026-11')).toEqual({ type: 'insert', text: ' ' });
+    expect(keyToAction(' ', noMods, '12')).toEqual({ type: 'insert', text: ' ' });
   });
 
   test('basic keys', () => {
