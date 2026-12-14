@@ -1,6 +1,6 @@
 # Notes for coding agents
 
-Commands, layout and the text syntax are in [README.md](README.md). The design is in
+Commands, layout, keys and the values you can type are in [README.md](README.md). The design is in
 `docs/superpowers/specs/`.
 
 ## UI conventions

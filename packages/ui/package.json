@@ -2,6 +2,7 @@
   "name": "@timecalc/ui",
   "version": "0.0.0",
   "private": true,
+  "license": "Unlicense",
   "type": "module",
   "dependencies": {
     "@timecalc/engine": "*",
