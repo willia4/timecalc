@@ -34,32 +34,42 @@ const act = (type: PlainAction, label: string, aria: string, cls = 'fn'): Layere
   cls,
 });
 
-// Functional keys after the 2nd key, four per row. The drop key turns into CE while there
-// is an entry (see dropKey). Tomorrow carries yesterday on its 2nd layer.
+// Functional keys after the 2nd key: five rows of four, the 12h/24h key last. The drop key
+// turns into CE while there is an entry (see dropKey). tmrw/yest, CHS/ABS and →abs/→rel
+// share keys through the 2nd layer.
 const topKeys = (hasEntry: boolean, hasStack: boolean): LayeredKey[] => [
+  // row 1 (after 2nd)
   op('rollup', 'R↑', 'R↑ roll up'),
   op('rolldown', 'R↓', 'R↓ roll down'),
   dropKey(hasEntry, hasStack),
-  act('undo', 'undo', 'undo'),
-  act('allClear', 'AC', 'AC all clear', 'danger wide'),
-  act('backspace', '⌫', '⌫ backspace'),
+  // row 2
   ins('today ', 'today'),
   {
     ...ins('tomorrow ', 'tmrw', 'tmrw tomorrow'),
     second: { label: 'yest', aria: 'yest yesterday', action: { type: 'insert', text: 'yesterday ' } },
   },
-  op('swap', 'swap', 'swap'),
+  act('allClear', 'AC', 'AC all clear', 'danger'),
+  act('backspace', '⌫', '⌫ backspace'),
+  // row 3
+  ins(' am ', 'am', 'am'),
   op('now', 'now', 'now'),
+  act('undo', 'undo', 'undo'),
+  op('swap', 'swap', 'swap'),
+  // row 4
+  ins(' pm ', 'pm', 'pm'),
   ins('d'),
   ins('h'),
+  {
+    ...act('chs', 'CHS', 'CHS change sign'),
+    second: { label: 'ABS', aria: 'ABS absolute value', action: { type: 'op', op: 'abs' } },
+  },
+  // row 5 (the 12h/24h key, rendered separately, ends it)
+  {
+    ...op('toabs', '→abs', '→abs to absolute'),
+    second: { label: '→rel', aria: '→rel to relative', action: { type: 'op', op: 'torel' } },
+  },
   ins('m'),
   ins('s'),
-  ins(' am ', 'am', 'am'),
-  ins(' pm ', 'pm', 'pm'),
-  op('abs', 'ABS', 'ABS absolute value'),
-  act('chs', '+/−', '+/− change sign'),
-  op('toabs', '→abs', '→abs to absolute'),
-  op('torel', '→rel', '→rel to relative'),
 ];
 
 // Number pad, with enter spanning the last two rows of the fourth column.

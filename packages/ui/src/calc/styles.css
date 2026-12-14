@@ -17,7 +17,7 @@
   --error-bg: #fde4e4;
   --error-fg: #a01212;
   --accent: #2c6df0;
-  --key-h: clamp(34px, 6dvh, 52px);
+  --key-h: clamp(38px, 6.7dvh, 58px);
   color-scheme: light dark;
 }
 
@@ -279,11 +279,6 @@ body {
   color: var(--muted);
   font-size: 0.75rem;
   padding: 2px 8px;
-}
-
-.key.clock,
-.key.wide {
-  grid-column: span 2;
 }
 
 @media (max-height: 640px) {
