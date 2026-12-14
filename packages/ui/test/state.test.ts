@@ -44,6 +44,26 @@ describe('reducer', () => {
     expect(reduce(e, { type: 'backspace' }, ctx)).toBe(e);
   });
 
+  test.each([
+    ['2026-11', '2026-11-'],
+    ['2026-1', '2026-01-'],
+    ['2026-11-03', '2026-11-03 '],
+    ['2026-11-3', '2026-11-03 '],
+    ['12', '12-'],
+  ])('dateSep after %j gives %j', (entry, expected) => {
+    expect(run(initialState(), type(entry), { type: 'dateSep' }).entry).toBe(expected);
+  });
+
+  test('a date-time typed with the date key enters as one value', () => {
+    const s = run(
+      initialState(),
+      type('2026'), { type: 'dateSep' }, type('11'), { type: 'dateSep' },
+      type('3'), { type: 'dateSep' }, type('12:12:12'), { type: 'enter' },
+    );
+    expect(s.error).toBeNull();
+    expect(top(s)).toBe('2026-11-03 12:12:12');
+  });
+
   test('typing a date and entering it', () => {
     const s = run(
       initialState(),

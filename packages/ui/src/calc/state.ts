@@ -40,6 +40,23 @@ function parseEntry(entry: string): Result<Value | null> {
   return parseValue(tokens[0] as string);
 }
 
+const PARTIAL_DATE = /^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?$/;
+const pad2 = (digits: string): string => digits.padStart(2, '0');
+
+/**
+ * The date key: after a year or year-month it adds '-', after a full date it adds the
+ * space before a time. A one-digit month or day is padded to two digits as it is closed.
+ */
+function dateSep(entry: string): string {
+  const m = PARTIAL_DATE.exec(entry);
+  if (m === null) return entry + '-';
+  const year = m[1] as string;
+  const month = m[2] as string;
+  const day = m[3];
+  if (day === undefined) return `${year}-${pad2(month)}-`;
+  return `${year}-${pad2(month)}-${pad2(day)} `;
+}
+
 function withError(state: CalcState, message: string): CalcState {
   return { ...state, error: message };
 }
@@ -65,7 +82,7 @@ export function reduce(state: CalcState, action: Action, ctx: Context): CalcStat
     case 'insert':
       return { ...state, entry: state.entry + action.text, error: null };
     case 'dateSep':
-      return { ...state, entry: state.entry + '-', error: null };
+      return { ...state, entry: dateSep(state.entry), error: null };
     case 'backspace':
       if (state.entry === '') return state;
       return { ...state, entry: state.entry.slice(0, -1), error: null };
